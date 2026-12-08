@@ -1,0 +1,61 @@
+---
+title: Chrome e Lighthouse
+description:
+  Como a renderização opcional do Chrome e o laboratório Lighthouse rodam durante a auditoria, e o
+  que acontece quando estão ausentes.
+sidebar:
+  order: 4
+---
+
+import PackageManagers from '../../../../components/PackageManagers.astro';
+
+O `audit` só roda a renderização do Chrome e o laboratório Lighthouse quando você pede um relatório
+legível por máquina, ou seja, com `--agent`, `--format json` ou um caminho `.json` em `-o`. Um
+caminho `.md` não inicia o Chrome.
+
+```bash
+searchunit audit https://example.com --agent
+searchunit audit https://example.com -o ./reports/audit.json
+```
+
+## Renderização do Chrome
+
+A CLI renderiza a página no Chrome headless e guarda o resultado em `discovery.renderedPage`. O
+Chrome vem de `CHROME_PATH` ou do caminho de instalação padrão.
+
+Ele se conecta somente ao endereço que a CLI fixou, passando por um proxy de loopback, e um literal
+de IP em outro salto é recusado.
+
+O achado `discovery:render` compara o HTML bruto com a renderização:
+
+- Um `noindex` em só um dos lados dá `fail`, assim como um canonical diferente entre o HTML bruto e
+  a renderização. Um canonical que só aparece na renderização dá `warn`.
+- Título, H1 ou meta description alterados dão `warn`, e o mesmo vale para um tipo de schema que só
+  aparece na renderização ou para uma contagem de palavras bruta abaixo da metade da renderizada.
+  Links internos que só aparecem na renderização dão `warn` quando passam de 20% dos links internos
+  renderizados.
+
+## Laboratório Lighthouse
+
+A CLI executa o binário `lighthouse` do `PATH` e lê as auditorias com falha nas categorias
+`performance`, `seo` e `best-practices`. Se o Lighthouse travar, a CLI tenta de novo uma vez.
+
+O resultado do laboratório fica em `lighthouse` e não muda as pontuações nem o código de saída.
+
+<PackageManagers
+  npm='npm install -g lighthouse'
+  pnpm='pnpm add -g lighthouse'
+  yarn='yarn global add lighthouse'
+  bun='bun add -g lighthouse'
+/>
+
+A CLI nunca executa `npx` por conta própria.
+
+## Quando uma ferramenta está ausente
+
+Sem o Chrome, `discovery.renderedPage.status` fica `skipped` com o motivo `chrome-missing`; sem o
+binário `lighthouse`, `lighthouse.status` fica `skipped` com o motivo `binary-missing`. Nos dois
+casos, o payload recebe uma dica `install` e, a menos que você passe `--silent` ou um formato de
+máquina, o `audit` imprime uma linha `note:` no stderr.
+
+Um erro no laboratório (`timeout` ou `error`) não faz a auditoria falhar.

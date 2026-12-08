@@ -1,0 +1,125 @@
+---
+import SiteTitle from '@astrojs/starlight/components/SiteTitle.astro';
+import LanguageSelect from '@astrojs/starlight/components/LanguageSelect.astro';
+import VersionSelect from 'starlight-versions/components/VersionSelect.astro';
+
+// Splash pages (for example the archived root of a version) have no sidebar, so the version select sits here.
+const { hasSidebar } = Astro.locals.starlightRoute;
+---
+
+<div class="site-title-group">
+  <SiteTitle />
+  <span class="docs-badge">Docs</span>
+  <span class="header-divider" aria-hidden="true"></span>
+  <div class="language-select">
+    <LanguageSelect />
+  </div>
+  {
+    !hasSidebar && (
+      <div class="sidebar-version splash-version">
+        <VersionSelect />
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .site-title-group {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  /* Mobile keeps the badge, divider, and language select out of the bar. The select stays in the menu drawer footer (Starlight default). */
+  .docs-badge,
+  .header-divider,
+  .language-select {
+    display: none;
+  }
+
+  /* Outlined pill after the logo: small caps text in the muted tone, 1px border (3:1). */
+  .docs-badge {
+    align-items: center;
+    flex: none;
+    height: 1.25rem;
+    padding-inline: 0.5rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 9999px;
+    color: var(--sl-color-gray-3);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  /* Vertical divider as a border, so forced-colors mode keeps it. */
+  .header-divider {
+    flex: none;
+    height: 1.75rem;
+    border-inline-start: 1px solid var(--sl-color-hairline);
+  }
+
+  /* Quiet text control: icon, label, and chevron. The border shows only on hover. Size to the selected language,
+   * not Starlight's fixed 7em, so pt-BR is not truncated. field-sizing: content fits the current option. */
+  .language-select :global(label) {
+    border: 1px solid transparent;
+    border-radius: var(--su-radius-md);
+  }
+
+  .language-select :global(label:hover) {
+    border-color: var(--sl-color-gray-4);
+  }
+
+  .language-select :global(.label-icon) {
+    inset-inline-start: 0.5rem;
+  }
+
+  .language-select :global(.caret) {
+    inset-inline-end: 0.5rem;
+  }
+
+  .language-select :global(select) {
+    width: auto;
+    field-sizing: content;
+    margin-inline: 0;
+    padding-block: 0.5rem;
+    padding-inline: 1.625rem 2rem;
+  }
+
+  /* Splash version select: hidden on phones, where the menu drawer has no sidebar to host it. */
+  .splash-version {
+    display: none;
+  }
+
+  @media (min-width: 50rem) {
+    .docs-badge {
+      display: inline-flex;
+    }
+
+    .header-divider {
+      display: block;
+    }
+
+    .language-select {
+      display: block;
+    }
+
+    .splash-version {
+      display: block;
+      width: 11rem;
+    }
+  }
+
+  /* Forced colors drops background fills. The badge and divider keep a system-color border. */
+  @media (forced-colors: active) {
+    .docs-badge {
+      border-color: ButtonText;
+    }
+
+    .header-divider {
+      border-color: CanvasText;
+    }
+  }
+</style>

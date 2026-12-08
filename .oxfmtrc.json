@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "ignorePatterns": [
+    "docs/site/src/content/docs/[0-9]*/**",
+    "docs/site/src/content/docs/pt-br/[0-9]*/**",
+    "docs/site/src/content/versions/**",
+    "docs/site/.astro/**"
+  ],
+  "jsxSingleQuote": true,
+  "singleQuote": true,
+  "semi": true,
+  "overrides": [
+    {
+      "files": ["docs/site/**/*.md", "docs/site/**/*.mdx"],
+      "options": {
+        "proseWrap": "always"
+      }
+    }
+  ]
+}

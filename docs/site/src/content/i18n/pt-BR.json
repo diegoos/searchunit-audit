@@ -1,0 +1,15 @@
+{
+  "copy.markdown": "Copiar Markdown",
+  "open": "Abrir",
+  "open.chatgpt": "Abrir no ChatGPT",
+  "open.claude": "Abrir no Claude",
+  "prompt.default": "Leia {url}. Quero fazer perguntas sobre isso.",
+  "starlightVersions.link.latest": "Mude para a <a href={{link}}>versão mais recente</a> para ver a documentação atualizada.",
+  "starlightVersions.outdated.label": "Este conteúdo é para {{label}}.",
+  "starlightVersions.outdated.slug": "Este conteúdo é da versão {{slug}}.",
+  "starlightVersions.search.link.latest": "Mude para a <a href={{link}}>versão mais recente</a> para ver resultados atualizados.",
+  "starlightVersions.search.outdated.label": "Busca limitada a {{label}}.",
+  "starlightVersions.search.outdated.slug": "Busca limitada à versão {{slug}}.",
+  "starlightVersions.select.accessibleLabel": "Selecionar versão",
+  "view.markdown": "Ver em Markdown"
+}
