@@ -6,6 +6,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "preview:cf": "wrangler dev",
+    "deploy": "wrangler deploy",
     "check": "astro check",
     "astro": "astro"
   },
@@ -21,7 +23,8 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "wrangler": "^4.172.1"
   },
   "engines": {
     "node": ">=22.12.0"

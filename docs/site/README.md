@@ -7,8 +7,9 @@ English is the root locale. Brazilian Portuguese is under `/pt-br/`. The root pa
 stable version, `v0.0.2`. The `Next` version (`/next/`) holds the unreleased docs. The default URL
 never shows `Next`.
 
-The site is not deployed yet. `astro.config.mjs` sets `site` to `https://docs.searchunit.io`.
-Starlight Page Actions builds its AI and share links from `site`.
+The site deploys to Cloudflare Workers Static Assets (`wrangler.jsonc`). `astro.config.mjs` sets
+`site` to `https://docs.searchunit.io`. Starlight Page Actions builds its AI and share links from
+`site`.
 
 When you change the deploy host, update `site` in `astro.config.mjs`.
 
@@ -25,11 +26,26 @@ Or from this folder:
 
 ```bash
 bun install
-bun run dev      # http://localhost:4321
-bun run build    # static output in dist/
-bun run preview  # serve dist/
-bun run check    # astro check
+bun run dev         # http://localhost:4321
+bun run build       # static output in dist/
+bun run preview     # serve dist/
+bun run preview:cf  # preview dist/ with Wrangler
+bun run deploy      # deploy dist/ to Cloudflare Workers
+bun run check       # astro check
 ```
+
+## Deploy
+
+`.github/workflows/ci-site.yml` runs `check` and `build`, then deploys `dist/` to Cloudflare Workers
+on pushes to `main`.
+
+Configure these GitHub repository secrets before the first CI deploy:
+
+- `CLOUDFLARE_API_TOKEN` with the **Edit Cloudflare Workers** permission
+- `CLOUDFLARE_ACCOUNT_ID` for the target Cloudflare account
+
+Bind `docs.searchunit.io` as a Custom Domain on the `searchunit-docs` Worker in the Cloudflare
+dashboard.
 
 ## Layout
 
