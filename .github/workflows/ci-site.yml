@@ -4,9 +4,6 @@ on:
   push:
     branches: [main]
     paths: ['docs/site/**', '.github/workflows/ci-site.yml']
-  pull_request:
-    branches: [main, next]
-    paths: ['docs/site/**', '.github/workflows/ci-site.yml']
   workflow_dispatch:
 
 permissions:

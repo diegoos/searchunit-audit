@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "ignorePatterns": [
+    "dist/**",
     "docs/site/src/content/docs/[0-9]*/**",
     "docs/site/src/content/docs/pt-br/[0-9]*/**",
     "docs/site/src/content/versions/**",
