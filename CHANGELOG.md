@@ -1,39 +1,51 @@
 # Changelog
 
-Versions follow Semantic Versioning. Notes stay under Unreleased until `package.json` `version` changes.
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Notes stay under `Unreleased` until `package.json` `version` changes.
 
 ## Unreleased
 
 ### Added
 
-- CLI: `discovery.securityHeaders` exposes raw `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Embedder-Policy`, and `Cross-Origin-Resource-Policy` values without changing scores.
+- CLI: `discovery.securityHeaders` exposes raw `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Embedder-Policy`, and `Cross-Origin-Resource-Policy` values and does not change scores.
 - CLI payload fields: `cliVersion`, `auditedPage.mainTextSha256`, `auditedPage.criticalPastIndexLimit`, `auditedPage.structure`, `auditedPage.contentEncoding`, `auditedPage.cacheControl`, `auditedPage.breadcrumbTrail`, `structuredData.idReferences`, `structuredData.visibleMissing`, `structuredData.paywall`, `images.items[].modernSource`, `images.items[].maxSrcsetWidth`, and mobile `title` / `metaDescription`.
 - CLI checks: `schema:unresolved-id`, `content:schema-visible`, `content:video-markup`, `content:breadcrumb`, `content:hero-dimensions`, `discovery:sitemap-indexable`, `robots:unsupported_fields`, `robots:crawl-delay`, and info checks (`discovery:render-blocking`, `discovery:response-headers`, `content:landmarks`, `content:skip-link`, `content:table-headers`, `content:image-filenames`, `content:image-formats`, `content:paywall`, `links:js-only`).
-- Documentation site in `docs/site/` (Starlight) with English and Brazilian Portuguese docs for `v0.0.1` and `Next`.
-- Audit skill: Brand authority scoring (`scripts/brand-authority.mjs`), `scripts/collect-sample.mjs`, `scripts/render-report-md.mjs`, `scripts/technical-appendix.mjs` (`## Technical Appendix` appended to `audit-report.md`), `Expected band:`, `Delta:`, `## What Works`, `### Check changes`, and localized `labels/*.json` (`en`, `pt`, `es`, or custom BCP 47).
+- Docs: documentation site in `docs/site/` (Starlight) with English and Brazilian Portuguese docs for `v0.0.1` and `Next`.
+- Audit skill: brand authority scoring (`scripts/brand-authority.mjs`), `scripts/collect-sample.mjs`, `scripts/render-report-md.mjs`, `scripts/technical-appendix.mjs` (`## Technical Appendix` appended to `audit-report.md`), `Expected band:`, `Delta:`, `## What Works`, `### Check changes`, and localized `labels/*.json` (`en`, `pt`, `es`, or custom BCP 47).
 
 ### Changed
 
-- Breaking: scoring follows the SearchUnit methodology (AI citability 70% text / 30% AI crawlers with `restricted` scoring 0; citability blocks >70 citation-ready and <30 unlikely; content quality 40% E-E-A-T; technical foundations redirect penalties and `mixed` evidence without CrUX; structured data `@id` resolution and Microdata/RDFa support; platform optimization author/dates only; updated `csr_only_rendering`, `noindex_or_error`, `poor_core_web_vitals`, and `oversized_html` blockers; removed evidence ceilings; renamed `indirect` to `proxy`).
-- CLI checks: article `<title>` matching H1 warns on `meta:title` instead of failing; truncated titles, descriptions, and social tags warn; `meta:description` passes at 120–160 chars; `schema` required props, deprecated types, and `sameAs` URL checks follow the methodology; HSTS requires 1 year+; enforcing CSP `frame-ancestors` counts as frame protection; missing COEP is `info` without blocking A+; training crawlers are `info`; `llms:syntax` prints full error counts above 8; `content:prompt-injection` flags reload/fetch instructions to AI readers with word-aligned, deduplicated snippets.
-- CLI extraction precision: `content:schema-visible` normalizes typographic punctuation; `content:image-formats` recognizes CDN format directives; `content:hero-dimensions` checks `maxSrcsetWidth`; `robots.txt` accepts `Content-Signal`; `/llms-full.txt` skips strict `llms.txt` list checks; `extractContentSignals` and `extractMainContent` exclude chrome, short source lines, and Discover follow CTAs.
-- Audit skill workflow: runs 3 parallel auditors (`page-text`, `on-page`, `machine`) plus a background brand worker, and 3 fresh 1:1 verifiers (`page-text`, `on-page`, `technical`) with compact confirmations and auto-skip for unchanged `basis: "previous"` rows; `slice-payload.mjs` emits slimmed packets with embedded audited-URL `gsc` slices and prefilled `judgmentSlugs`; `render-report-md.mjs` builds `audit-report.md` deterministically.
-- Audit skill HTML and storage: `fill-audit-html.mjs` parses `audit-report.md` via `parse-audit-md.mjs` to render a self-contained HTML report in the report language (`scripts/html/{i18n,normalize,render}.mjs`), while `docs/searchunit-audit/<timestamp>/` keeps only `audit-report.md` and `audit-report.html` (intermediates stay in a `mktemp -d` work directory).
+- **Breaking:** CLI minimum Node.js runtime is now >= 22.19.0 (`undici` updated to `8.x`).
+- **Breaking:** CLI scoring follows the SearchUnit methodology: AI citability uses 70% text and 30% AI crawlers (`restricted` scores 0, citability blocks >70 are citation-ready, and <30 are unlikely), content quality uses 40% E-E-A-T, and platform optimization uses author and dates only.
+- **Breaking:** CLI technical foundations adds redirect penalties and uses `mixed` evidence without CrUX, structured data resolves `@id` references and supports Microdata and RDFa, removes evidence ceilings, and renames `indirect` to `proxy`.
+- **Breaking:** CLI updates the `csr_only_rendering`, `noindex_or_error`, `poor_core_web_vitals`, and `oversized_html` blockers to match the SearchUnit methodology.
+- CLI meta checks: article `<title>` matching H1 warns on `meta:title` instead of a failure, truncated titles, descriptions, and social tags warn, and `meta:description` passes at 120–160 chars.
+- CLI schema and security checks: required properties, deprecated types, and `sameAs` URL checks follow the methodology, HSTS requires 1 year or more, enforcing CSP `frame-ancestors` counts as frame protection, and missing COEP is `info` and does not block A+.
+- CLI crawler and prompt-injection checks: training crawlers are `info`, `llms:syntax` prints full error counts above 8, and `content:prompt-injection` flags reload or fetch instructions to AI readers with word-aligned, deduplicated snippets.
+- CLI extraction precision: `content:schema-visible` normalizes typographic punctuation, `content:image-formats` recognizes CDN format directives, and `content:hero-dimensions` checks `maxSrcsetWidth`.
+- CLI extraction and parsing: `robots.txt` accepts `Content-Signal`, `/llms-full.txt` skips strict `llms.txt` list checks, and `extractContentSignals` and `extractMainContent` exclude chrome, short source lines, and Discover follow CTAs.
+- Audit skill workflow: runs 3 parallel auditors (`page-text`, `on-page`, `machine`) plus a background brand worker, and 3 fresh 1:1 verifiers (`page-text`, `on-page`, `technical`) with compact confirmations and auto-skip for unchanged `basis: "previous"` rows.
+- Audit skill pipeline: `slice-payload.mjs` emits slimmed packets with embedded audited-URL `gsc` slices and prefilled `judgmentSlugs`, and `render-report-md.mjs` builds `audit-report.md` deterministically.
+- Audit skill HTML report: `fill-audit-html.mjs` parses `audit-report.md` with `parse-audit-md.mjs` to render a self-contained HTML report in the report language (`scripts/html/{i18n,normalize,render}.mjs`).
+- Audit skill storage: `docs/searchunit-audit/<timestamp>/` keeps only `audit-report.md` and `audit-report.html`, while intermediate files stay in a `mktemp -d` work directory.
 - Docs: quick-start and install examples use `npx @searchunit/cli` with npm, pnpm, yarn, and bun tabs.
 
 ### Removed
 
-- Audit skill: removed the intermediate `audit-prose.json` file, `--prose` flag, and the `Examples` section.
-- Audit skill: removed the six-low grouping cap; each excess `low` fix is its own `Optional:` Plan entry.
+- Audit skill: removed the intermediate `audit-prose.json` file, `--prose` flag, and `Examples` section.
+- Audit skill: removed the six-low grouping cap so each excess `low` fix is its own `Optional:` Plan entry.
 
 ### Fixed
 
 - CLI: suppressed `googleapis` `keyFilename` deprecation warning in `gsc` so `--silent` holds.
-- CLI: fixed `listingPattern` on long articles, zero `content:hero-dimensions`, public-suffix `frame-ancestors` wildcards, JSON-LD `@graph` property leakage, `meta:description` trimmed length, path-level `Disallow` for `Googlebot`/`Bingbot`, `robots.txt` query matching, `breadcrumb` parent resolution, invalid `en-UK` hreflang, citability NFC/`é`/`nós` matching, and CrUX URL-level evidence.
-- Audit skill: fixed root-level `gsc-performance.json` reads (`pageQueries`, `queryPages`, `sampledPages`) in `render-report-md.mjs` and `collect-sample.mjs`, restoring Search Console tables and cannibalization detection.
+- CLI content and meta checks: fixed `listingPattern` on long articles, zero `content:hero-dimensions`, `meta:description` trimmed length, `breadcrumb` parent resolution, invalid `en-UK` hreflang, and citability NFC/`é`/`nós` matching.
+- CLI security, schema, robots, and CrUX: fixed public-suffix `frame-ancestors` wildcards, JSON-LD `@graph` property leakage, path-level `Disallow` for `Googlebot` and `Bingbot`, `robots.txt` query matching, and CrUX URL-level evidence.
+- Audit skill: fixed root-level `gsc-performance.json` reads (`pageQueries`, `queryPages`, `sampledPages`) in `render-report-md.mjs` and `collect-sample.mjs` to restore Search Console tables and cannibalization detection.
 - Audit skill: fixed `slice-payload.mjs` so verifier packets keep prefilled `judgmentSlugs` (such as `html-lang`) and `on-page`/`technical` packets embed the audited URL's `gsc` slice.
-- Audit skill: fixed `previous-run.mjs` and `prefill-checks.mjs` URL matching via `pageKey`, `mainTextSha256` comparison, loopback CrUX `insufficient` status, private `sameAs` hosts, and `.err` stderr capture.
-- Audit skill: fixed `render-report-md.mjs`, `technical-appendix.mjs`, and `labels/*.json` for `Scope:` (`pagesScored=1`), localized `reasonNotes` with backticked CLI mentions, `not needed` normalization, singular verification counts, duplicate Evidence Limits prefixes, and boolean `securityHeaders` resolution via `cli.findings`.
+- Audit skill: fixed `previous-run.mjs` and `prefill-checks.mjs` URL matching with `pageKey`, `mainTextSha256` comparison, loopback CrUX `insufficient` status, private `sameAs` hosts, and `.err` stderr capture.
+- Audit skill: fixed `render-report-md.mjs`, `technical-appendix.mjs`, and `labels/*.json` for `Scope:` (`pagesScored=1`), localized `reasonNotes` with backticked CLI mentions, and `not needed` normalization.
+- Audit skill: fixed singular verification counts, duplicate Evidence Limits prefixes, and boolean `securityHeaders` resolution from `cli.findings`.
 - Audit skill: tightened `language-check.mjs` to flag 6+ word foreign sentences with two foreign stopwords when the report language has zero hits.
 
 ## 0.0.1 - 2026-11-02
