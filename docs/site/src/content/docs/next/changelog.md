@@ -11,7 +11,8 @@ changes.
 ### Added
 
 - CLI: `discovery.securityHeaders` exposes raw `Permissions-Policy`, `Cross-Origin-Opener-Policy`,
-  `Cross-Origin-Embedder-Policy`, and `Cross-Origin-Resource-Policy` values without changing scores.
+  `Cross-Origin-Embedder-Policy`, and `Cross-Origin-Resource-Policy` values. These values do not
+  change scores.
 - CLI payload fields: `cliVersion`, `auditedPage.mainTextSha256`,
   `auditedPage.criticalPastIndexLimit`, `auditedPage.structure`, `auditedPage.contentEncoding`,
   `auditedPage.cacheControl`, `auditedPage.breadcrumbTrail`, `structuredData.idReferences`,
@@ -32,34 +33,35 @@ changes.
 
 ### Changed
 
-- Breaking: scoring follows the SearchUnit methodology (AI citability 70% text / 30% AI crawlers
-  with `restricted` scoring 0; citability blocks >70 citation-ready and <30 unlikely; content
-  quality 40% E-E-A-T; technical foundations redirect penalties and `mixed` evidence without CrUX;
-  structured data `@id` resolution and Microdata/RDFa support; platform optimization author/dates
-  only; updated `csr_only_rendering`, `noindex_or_error`, `poor_core_web_vitals`, and
-  `oversized_html` blockers; removed evidence ceilings; renamed `indirect` to `proxy`).
-- CLI checks: article `<title>` matching H1 warns on `meta:title` instead of failing; truncated
-  titles, descriptions, and social tags warn; `meta:description` passes at 120–160 chars; `schema`
-  required props, deprecated types, and `sameAs` URL checks follow the methodology; HSTS requires 1
-  year+; enforcing CSP `frame-ancestors` counts as frame protection; missing COEP is `info` without
-  blocking A+; training crawlers are `info`; `llms:syntax` prints full error counts above 8;
-  `content:prompt-injection` flags reload/fetch instructions to AI readers with word-aligned,
-  deduplicated snippets.
-- CLI extraction precision: `content:schema-visible` normalizes typographic punctuation;
-  `content:image-formats` recognizes CDN format directives; `content:hero-dimensions` checks
-  `maxSrcsetWidth`; `robots.txt` accepts `Content-Signal`; `/llms-full.txt` skips strict `llms.txt`
-  list checks; `extractContentSignals` and `extractMainContent` exclude chrome, short source lines,
+- Breaking: minimum Node.js runtime is now >= 22.19.0 (`undici` updated to `8.x`).
+- Breaking: scoring follows the SearchUnit methodology. AI citability uses 70% text and 30% AI
+  crawlers, where `restricted` scores 0. Citability blocks score `citation-ready` above 70 and
+  `unlikely` below 30. Content quality gives 40% to E-E-A-T. Technical foundations adds redirect
+  penalties and uses `mixed` evidence without CrUX. Structured data resolves `@id` and reads
+  Microdata and RDFa. Platform optimization scores author and dates only. The CLI updated the
+  `csr_only_rendering`, `noindex_or_error`, `poor_core_web_vitals`, and `oversized_html` blockers,
+  removed evidence ceilings, and renamed `indirect` to `proxy`.
+- CLI checks: an article `<title>` that matches H1 warns on `meta:title` and does not fail.
+  Truncated titles, descriptions, and social tags warn. `meta:description` passes at 120 to 160
+  chars. `schema` required props, deprecated types, and `sameAs` URL checks follow the methodology.
+  HSTS requires 1 year or more. Enforcing CSP `frame-ancestors` counts as frame protection. Missing
+  COEP is `info` and does not block A+. Training crawlers are `info`. `llms:syntax` prints full
+  error counts above 8. `content:prompt-injection` flags reload and fetch instructions to AI readers
+  with word-aligned, deduplicated snippets.
+- CLI extraction precision: `content:schema-visible` normalizes typographic punctuation.
+  `content:image-formats` recognizes CDN format directives. `content:hero-dimensions` checks
+  `maxSrcsetWidth`. `robots.txt` accepts `Content-Signal`. `/llms-full.txt` skips strict `llms.txt`
+  list checks. `extractContentSignals` and `extractMainContent` exclude chrome, short source lines,
   and Discover follow CTAs.
-- Audit skill workflow: runs 3 parallel auditors (`page-text`, `on-page`, `machine`) plus a
-  background brand worker, and 3 fresh 1:1 verifiers (`page-text`, `on-page`, `technical`) with
-  compact confirmations and auto-skip for unchanged `basis: "previous"` rows; `slice-payload.mjs`
-  emits slimmed packets with embedded audited-URL `gsc` slices and prefilled `judgmentSlugs`;
+- Audit skill workflow: the skill runs 3 parallel auditors (`page-text`, `on-page`, `machine`) and a
+  background brand worker. Three fresh 1:1 verifiers (`page-text`, `on-page`, `technical`) return
+  compact confirmations and auto-skip unchanged `basis: "previous"` rows. `slice-payload.mjs` emits
+  slimmed packets with embedded audited-URL `gsc` slices and prefilled `judgmentSlugs`.
   `render-report-md.mjs` builds `audit-report.md` deterministically.
-- Audit skill HTML and storage: `fill-audit-html.mjs` parses `audit-report.md` via
+- Audit skill HTML and storage: `fill-audit-html.mjs` parses `audit-report.md` with
   `parse-audit-md.mjs` to render a self-contained HTML report in the report language
-  (`scripts/html/{i18n,normalize,render}.mjs`), while `docs/searchunit-audit/<timestamp>/` keeps
-  only `audit-report.md` and `audit-report.html` (intermediates stay in a `mktemp -d` work
-  directory).
+  (`scripts/html/{i18n,normalize,render}.mjs`). `docs/searchunit-audit/<timestamp>/` keeps only
+  `audit-report.md` and `audit-report.html` (intermediates stay in a `mktemp -d` work directory).
 - Docs: quick-start and install examples use `npx @searchunit/cli` with npm, pnpm, yarn, and bun
   tabs.
 
@@ -67,29 +69,29 @@ changes.
 
 - Audit skill: removed the intermediate `audit-prose.json` file, `--prose` flag, and the `Examples`
   section.
-- Audit skill: removed the six-low grouping cap; each excess `low` fix is its own `Optional:` Plan
+- Audit skill: removed the six-low grouping cap. Each excess `low` fix is its own `Optional:` Plan
   entry.
 
 ### Fixed
 
 - CLI: suppressed `googleapis` `keyFilename` deprecation warning in `gsc` so `--silent` holds.
 - CLI: fixed `listingPattern` on long articles, zero `content:hero-dimensions`, public-suffix
-  `frame-ancestors` wildcards, JSON-LD `@graph` property leakage, `meta:description` trimmed length,
-  path-level `Disallow` for `Googlebot`/`Bingbot`, `robots.txt` query matching, `breadcrumb` parent
-  resolution, invalid `en-UK` hreflang, citability NFC/`é`/`nós` matching, and CrUX URL-level
-  evidence.
+  `frame-ancestors` wildcards, JSON-LD `@graph` property leakage, and `meta:description` trimmed
+  length. Also fixed path-level `Disallow` for `Googlebot`/`Bingbot`, `robots.txt` query matching,
+  `breadcrumb` parent resolution, invalid `en-UK` hreflang, citability NFC/`é`/`nós` matching, and
+  CrUX URL-level evidence.
 - Audit skill: fixed root-level `gsc-performance.json` reads (`pageQueries`, `queryPages`,
-  `sampledPages`) in `render-report-md.mjs` and `collect-sample.mjs`, restoring Search Console
-  tables and cannibalization detection.
+  `sampledPages`) in `render-report-md.mjs` and `collect-sample.mjs`. This fix restores Search
+  Console tables and cannibalization detection.
 - Audit skill: fixed `slice-payload.mjs` so verifier packets keep prefilled `judgmentSlugs` (such as
   `html-lang`) and `on-page`/`technical` packets embed the audited URL's `gsc` slice.
-- Audit skill: fixed `previous-run.mjs` and `prefill-checks.mjs` URL matching via `pageKey`,
+- Audit skill: fixed `previous-run.mjs` and `prefill-checks.mjs` URL matching with `pageKey`,
   `mainTextSha256` comparison, loopback CrUX `insufficient` status, private `sameAs` hosts, and
   `.err` stderr capture.
 - Audit skill: fixed `render-report-md.mjs`, `technical-appendix.mjs`, and `labels/*.json` for
-  `Scope:` (`pagesScored=1`), localized `reasonNotes` with backticked CLI mentions, `not needed`
-  normalization, singular verification counts, duplicate Evidence Limits prefixes, and boolean
-  `securityHeaders` resolution via `cli.findings`.
+  `Scope:` (`pagesScored=1`), localized `reasonNotes` with backticked CLI mentions, and `not needed`
+  normalization. Also fixed singular verification counts, duplicate Evidence Limits prefixes, and
+  boolean `securityHeaders` resolution from `cli.findings`.
 - Audit skill: tightened `language-check.mjs` to flag 6+ word foreign sentences with two foreign
   stopwords when the report language has zero hits.
 
@@ -111,23 +113,23 @@ changes.
   and `audit` prints a `note:` line on stderr unless `--silent` or machine output. The CLI never
   runs `npx` on its own.
 - Lighthouse reads the failed audits in `performance`, `seo`, and `best-practices` with `category`
-  and up to 10 `items`, keeps the LCP element, skips the `network-requests` and screenshot audits,
+  and up to 10 `items`. It keeps the LCP element, skips `network-requests` and screenshot audits,
   and retries once after a crash. A lab miss does not fail the audit or change the score.
-- On a loopback target, `discovery.httpsReadiness` and finding `discovery:https` list what breaks on
-  the HTTPS production URL: `http:` subresources, `http:` canonical, `og:url`, hreflang, or JSON-LD
-  URLs, and dev-host URLs in those fields and in same-host subresources.
+- On a loopback target, `discovery.httpsReadiness` and `discovery:https` list what breaks on the
+  HTTPS production URL. The list includes `http:` subresources, `http:` canonical, `og:url`,
+  hreflang, and JSON-LD URLs, plus dev-host URLs in those fields and in same-host subresources.
 - `audit` probes the status of the first 25 same-site links (`discovery.linkStatus`, findings
-  `links:status` and `links:redirects`). Outbound links are counted, never requested.
+  `links:status` and `links:redirects`). The CLI counts outbound links and never requests them.
 - The sitemap walk reads up to 5 robots `Sitemap:` roots and follows index children up to 25 files,
   5 at a time. It matches the page on `pageKey` and sets `coverage` (`complete` or `partial`) and
   `filesRead`. `sitemap.urls` holds up to 200 `{ loc, lastmod }` entries.
-- The audited page holds the facts the CLI extracts: main content text and tables, the opening
-  paragraph, H2 and H3 text and the heading outline, citability blocks (12 strongest and 12
-  weakest), the internal link index, outbound links, image attributes, schema missing and
-  recommended props, microdata and RDFa types, hreflang, HTTP `Link` canonical and hreflang, the
-  `noindex` source, FAQ pairs, videos, visible dates, pagination, author URLs, external resource
-  origins, a mobile snapshot, and SHA-256 hashes of the body and visible text. These fields do not
-  change the scores.
+- The audited page holds the facts the CLI extracts: main content text and tables, opening
+  paragraph, H2 and H3 text, heading outline, and citability blocks (12 strongest and 12 weakest).
+  It also holds the internal link index, outbound links, image attributes, schema missing and
+  recommended props, microdata and RDFa types, and hreflang. It includes HTTP `Link` canonical and
+  hreflang, the `noindex` source, FAQ pairs, videos, visible dates, pagination, author URLs,
+  external resource origins, a mobile snapshot, and SHA-256 hashes of the body and visible text.
+  These fields do not change the scores.
 - New findings: `discovery:search-crawlers`, `discovery:mobile`, `content:soft-404`,
   `content:url-structure`, `content:heading-order`, `content:date-sanity`, `content:hidden-text`,
   `content:mixed-content`, `content:trust-pages`, `content:hero-image`, `meta:snippet-limits`,
@@ -163,7 +165,7 @@ changes.
 - Breaking: a missing `lighthouse` binary or Chrome sets `lighthouse.status` to `skipped`. `error`
   means only a lab run that failed.
 - Loopback targets count as HTTPS for E-E-A-T and technical checks. `no_https` does not fire, and
-  HSTS is not counted.
+  the CLI does not count HSTS.
 - `pageKey` keeps a non-default port, drops `utm_*`, `gclid`, and `fbclid`, and sorts the other
   query parameters.
 - Page kind is `home` only on the root path. A non-root page with a listing pattern is `listing`.
@@ -174,7 +176,7 @@ changes.
 - `content:date-sanity` fails only on a future `datePublished` or `dateModified`, and reads the
   first `<time>` inside the main content.
 - `citability.opening` and `hasTopSummary` skip a leading byline or date line. `trustPages` matches
-  a whole path segment or the whole anchor text. Robots directives are deduplicated.
+  a whole path segment or the whole anchor text. The CLI deduplicates robots directives.
 
 ### Removed
 
@@ -183,10 +185,23 @@ changes.
 
 ### Fixed
 
-- A loopback dev server that listens only on `127.0.0.1` can be audited as
-  `http://localhost:<port>`. The pin takes the first loopback address that accepts a TCP connect on
-  the port.
+- You can audit a loopback dev server that listens only on `127.0.0.1` as `http://localhost:<port>`.
+  The pin takes the first loopback address that accepts a TCP connect on the port.
 - `breadcrumbParent` no longer returns the grandparent when the current item has no URL.
+- `breadcrumbParent` keeps a current crumb that is plain text and a `role="presentation"` item that
+  holds a link. It prefers a JSON-LD list that ends with no URL over a list that ends at another
+  page. When more than one list matches, it uses the closest ancestor of the page.
+- `content:schema-visible` checks typed objects nested under another node, such as `mainEntity`. A
+  bare `@id` reference is not a node.
+- A valid public https `sameAs` URL no longer adds a scored pass check. A value that is not a public
+  https URL still warns as `sameas_<index>`.
+- `discovery.securityHeaders.x_frame` and the `x-frame-options` check count an enforcing CSP
+  `frame-ancestors` only when the source list restricts framing. `frame-ancestors *` does not count.
+- `content:hero-dimensions` treats a width or height that is not a non-negative integer, such as
+  `100%` or `1200px`, as missing.
+- `price_range` also applies to a type that uses the LocalBusiness rules, such as `Restaurant`.
+- `content:video-markup` warns when a VideoObject has no `thumbnailUrl`, even if every `<video>` has
+  a `poster`.
 - A JSON-LD `@type` such as `constructor` is an unknown type, not a crash.
 
 ### Security
@@ -198,7 +213,7 @@ changes.
   because that text asks. Its validator accepts only SearchUnit read commands in `Verify:` and
   `## Re-audit`, and every quote must come from page text in the CLI payloads. The HTML report sets
   a Content Security Policy.
-- Dependencies updated for `bun audit`: undici 7.30.1, happy-dom 21.0.4, and qs 6.17.1 via
+- Dependencies updated for `bun audit`: undici 7.30.1, happy-dom 21.0.4, and qs 6.17.1 through
   googleapis-common 9.3.1.
 
 ## 0.0.1-rc.1 - 2026-10-14
@@ -222,10 +237,10 @@ changes.
   That login includes `https://www.googleapis.com/auth/cloud-platform`, which `gsc` accepts, along
   with the short scopes `email` and `profile` that tokeninfo returns. Calls send
   `x-goog-user-project` from `GSC_QUOTA_PROJECT`, `gsc_quota_project`, `GOOGLE_CLOUD_QUOTA_PROJECT`,
-  the service account `project_id`, or `quota_project_id` in Application Default Credentials. A
-  service account JSON key at `GSC_CREDENTIALS`, home `gsc_credentials`, or
-  `GOOGLE_APPLICATION_CREDENTIALS` is loaded by `googleapis` with scope `webmasters.readonly`. An
-  access token still overrides that file.
+  the service account `project_id`, or `quota_project_id` in Application Default Credentials.
+  `googleapis` loads a service account JSON key at `GSC_CREDENTIALS`, home `gsc_credentials`, or
+  `GOOGLE_APPLICATION_CREDENTIALS` with scope `webmasters.readonly`. An access token still overrides
+  that file.
 - `gsc` table output lists the rows for pages, sampled pages, search appearance, Discover, and
   Google News.
 - A mistyped `gsc` subcommand names the command and the closest match. It no longer reports

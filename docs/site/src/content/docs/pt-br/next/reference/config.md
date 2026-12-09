@@ -6,8 +6,8 @@ sidebar:
   order: 3
 ---
 
-As configurações locais ficam em `.searchunit.yaml`, no diretório atual, e as globais ficam em
-`$HOME/.searchunit.yaml`. `searchunit config set -g` grava no arquivo global; sem `-g`, grava no
+As configurações locais estão em `.searchunit.yaml`, no diretório atual, e as globais estão em
+`$HOME/.searchunit.yaml`. `searchunit config set -g` grava no arquivo global. Sem `-g`, grava no
 local.
 
 ## Precedência
@@ -46,22 +46,22 @@ output: table
 max_body_bytes: 2mb
 ```
 
-| Chave               | Uso                     | Valores                                                                                      |
-| ------------------- | ----------------------- | -------------------------------------------------------------------------------------------- |
-| `crux_api_key`      | CrUX opcional           | String. Uma chave ausente não é falha.                                                       |
-| `gsc_access_token`  | Search Console opcional | Token de acesso OAuth. Somente no arquivo da home ou no ambiente.                            |
-| `gsc_quota_project` | Search Console opcional | ID ou número do projeto no Google Cloud. Somente no arquivo da home ou no ambiente.          |
-| `gsc_credentials`   | Search Console opcional | Caminho para o JSON da chave de conta de serviço. Somente no arquivo da home ou no ambiente. |
-| `output`            | `--format`              | `table`, `json`, `html` ou `markdown`.                                                       |
-| `max_body_bytes`    | `--max-bytes`           | Bytes, ou `kb` ou `mb`. Padrão `2mb`.                                                        |
+| Chave               | Uso                     | Valores                                                                                                                                                                          |
+| ------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `crux_api_key`      | CrUX opcional           | String. Uma chave ausente não é falha.                                                                                                                                           |
+| `gsc_access_token`  | Search Console opcional | Token de acesso OAuth. Somente no arquivo da home ou no ambiente.                                                                                                                |
+| `gsc_quota_project` | Search Console opcional | ID ou número do projeto no Google Cloud. Somente no arquivo da home ou no ambiente.                                                                                              |
+| `gsc_credentials`   | Search Console opcional | Caminho para o JSON da chave de conta de serviço. Somente no arquivo da home ou no ambiente.                                                                                     |
+| `output`            | `--format`              | `table`, `json`, `html` ou `markdown`. `html` e `markdown` valem para `audit`, `geo-check` e `seo-check`. Os outros comandos voltam para `table`, e `config` sempre usa `table`. |
+| `max_body_bytes`    | `--max-bytes`           | Bytes, ou `kb` ou `mb`. Padrão `2mb`.                                                                                                                                            |
 
 ## Chaves exclusivas da home
 
-`crux_api_key`, `gsc_access_token`, `gsc_quota_project` e `gsc_credentials` ficam no arquivo da
+`crux_api_key`, `gsc_access_token`, `gsc_quota_project` e `gsc_credentials` estão no arquivo da
 home, e um `.searchunit.yaml` de projeto não pode defini-las. Sem `-g`, `config set` e
-`config remove` recusam essas chaves e deixam o arquivo local como estava.
+`config remove` recusam essas chaves e não alteram o arquivo local.
 
-Mantenha tokens e chaves fora do repositório e não faça commit de `.searchunit.yaml`.
+Mantenha tokens e chaves fora do repositório. Não faça commit de `.searchunit.yaml`.
 
 ## Comandos
 
@@ -76,9 +76,11 @@ searchunit config set -g crux_api_key YOUR_KEY
 searchunit config remove -g crux_api_key
 ```
 
-O `config` imprime os dois caminhos de arquivo e mostra `not set` para um valor ausente. Quando você
-define ou remove uma chave, a CLI imprime a tabela de novo e escreve `Created` ou `Updated` com o
-caminho do arquivo no stderr. O `config` não grava arquivos de relatório.
+`config list` e `config list -g` imprimem só o caminho do arquivo selecionado. `config`,
+`config <key>`, `config set` e `config remove` imprimem os dois caminhos de arquivo. Um valor
+ausente aparece como `not set`. Quando você define ou remove uma chave, a CLI imprime a tabela de
+novo e escreve `Created` ou `Updated` com o caminho do arquivo no stderr. O `config` não grava
+arquivos de relatório.
 
 Para `crux_api_key` e `gsc_access_token`, o `config` mostra `[redacted]` no lugar do valor definido,
 tanto na tabela quanto na saída JSON.

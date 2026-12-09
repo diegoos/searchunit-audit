@@ -10,7 +10,7 @@ sidebar:
 import PackageManagers from '../../../../../components/PackageManagers.astro';
 
 O `audit` só roda a renderização do Chrome e o laboratório Lighthouse quando você pede um relatório
-legível por máquina, ou seja, com `--agent`, `--format json` ou um caminho `.json` em `-o`. Um
+legível por máquina. Isso ocorre com `--agent`, `--format json` ou um caminho `.json` em `-o`. Um
 caminho `.md` não inicia o Chrome.
 
 ```bash
@@ -23,8 +23,8 @@ searchunit audit https://example.com -o ./reports/audit.json
 A CLI renderiza a página no Chrome headless e guarda o resultado em `discovery.renderedPage`. O
 Chrome vem de `CHROME_PATH` ou do caminho de instalação padrão.
 
-Ele se conecta somente ao endereço que a CLI fixou, passando por um proxy de loopback, e um literal
-de IP em outro salto é recusado.
+Ele se conecta por um proxy de loopback somente ao endereço que a CLI fixou. A CLI recusa um literal
+de IP em outro salto.
 
 O achado `discovery:render` compara o HTML bruto com a renderização:
 
@@ -41,7 +41,7 @@ O achado `discovery:render` compara o HTML bruto com a renderização:
 A CLI executa o binário `lighthouse` do `PATH` e lê as auditorias com falha nas categorias
 `performance`, `seo` e `best-practices`. Se o Lighthouse travar, a CLI tenta de novo uma vez.
 
-O resultado do laboratório fica em `lighthouse` e não muda as pontuações nem o código de saída.
+O resultado do laboratório está em `lighthouse` e não muda as pontuações nem o código de saída.
 
 <PackageManagers
   npm='npm install -g lighthouse'
@@ -54,9 +54,9 @@ A CLI nunca executa `npx` por conta própria.
 
 ## Quando uma ferramenta está ausente
 
-Sem o Chrome, `discovery.renderedPage.status` fica `skipped` com o motivo `chrome-missing`; sem o
+Sem o Chrome, `discovery.renderedPage.status` fica `skipped` com o motivo `chrome-missing`. Sem o
 binário `lighthouse`, `lighthouse.status` fica `skipped` com o motivo `binary-missing`. Nos dois
-casos, o payload recebe uma dica `install` e, a menos que você passe `--silent` ou um formato de
+casos, o payload recebe uma dica `install`. A menos que você use `--silent` ou um formato de
 máquina, o `audit` imprime uma linha `note:` no stderr.
 
 Um erro no laboratório (`timeout` ou `error`) não faz a auditoria falhar.

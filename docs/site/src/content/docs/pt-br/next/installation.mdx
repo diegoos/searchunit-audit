@@ -1,12 +1,14 @@
 ---
 title: Instalação
 description:
-  Instale a CLI do SearchUnit pelo npm, ou execute-a com npx. Requer Node.js 20 ou mais recente.
+  Instale a CLI do SearchUnit pelo npm, ou execute-a com npx. Requer Node.js 22.19.0 ou mais
+  recente.
 ---
 
 import PackageManagers from '../../../../components/PackageManagers.astro';
 
-A CLI do SearchUnit roda no Node.js 20 ou mais recente. Você pode instalar o pacote globalmente:
+A CLI do SearchUnit roda no Node.js 22.19.0 ou mais recente. Você pode instalar o pacote
+globalmente:
 
 <PackageManagers
   npm={'npm install -g @searchunit/cli\nsearchunit --help'}
@@ -26,14 +28,14 @@ Ou executar sem instalar nada:
 
 ## Ferramentas opcionais
 
-Chrome e Lighthouse não são dependências do npm: a CLI procura os dois na sua máquina e só os usa no
+Chrome e Lighthouse não são dependências do npm. A CLI procura os dois na sua máquina e só os usa no
 `audit` com `--agent`, `--format json` ou um caminho `-o` terminado em `.json`. Se eles não
 estiverem instalados, a auditoria roda do mesmo jeito e as pontuações não mudam.
 
-| Ferramenta             | O que adiciona                                                                              | Quando está ausente                                                                                                          |
-| ---------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Google Chrome          | Renderiza a página após o JavaScript (`discovery.renderedPage`) e compara com o HTML bruto. | A renderização fica `skipped` com o motivo `chrome-missing`. Defina `CHROME_PATH` se o Chrome não estiver no caminho padrão. |
-| `lighthouse` no `PATH` | Métricas de laboratório e auditorias com falha em `lighthouse`.                             | `lighthouse.reason` é `binary-missing`, e `audit` imprime uma linha `note:` no stderr.                                       |
+| Ferramenta             | O que adiciona                                                                              | Quando está ausente                                                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Google Chrome          | Renderiza a página após o JavaScript (`discovery.renderedPage`) e compara com o HTML bruto. | A renderização fica `skipped` com o motivo `chrome-missing`. Se o Chrome não estiver no caminho padrão, defina `CHROME_PATH`. |
+| `lighthouse` no `PATH` | Métricas de laboratório e auditorias com falha em `lighthouse`.                             | `lighthouse.reason` é `binary-missing`, e `audit` imprime uma linha `note:` no stderr.                                        |
 
 <PackageManagers
   npm='npm install -g lighthouse'

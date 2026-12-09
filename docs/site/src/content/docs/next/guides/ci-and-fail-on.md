@@ -5,8 +5,9 @@ sidebar:
   order: 7
 ---
 
-`--fail-on` makes the command exit 1 when a check fails at or below the threshold. Use `fail` to
-stop on failures, or `warn` to stop on warnings too.
+`--fail-on` makes the command exit 1 when a check fails at or below the threshold.
+
+Use `fail` to stop on failures, or `warn` to stop on warnings too.
 
 ```bash
 searchunit audit https://example.com --fail-on fail --silent
@@ -36,8 +37,8 @@ last two are only `info` or `pass`, so they never fail the run.
 `geo-check` counts the `live_retrieval_blocked` blocker and the `discovery:page-class` and
 `discovery:llms` findings. A missing `llms.txt` is `info`, so it does not fail the run.
 
-robots.txt rules that close the audited path count as closed for these checks, whether the rule
-closes the whole site (`blocked`) or only part of it (`restricted`).
+robots.txt rules that close the audited path count as closed for these checks. This applies whether
+the rule closes the whole site (`blocked`) or only part of it (`restricted`).
 
 ## Example GitHub Actions step
 
@@ -50,5 +51,7 @@ Use `--silent` in CI to keep progress lines out of the log.
 
 ## Find which check failed
 
-The exit code says that a check failed. The report says which check and why. Save the report with
-`-o`, for example `-o ./reports/audit.json`, and read the `findings` list in it.
+The exit code says that a check failed. The report says which check failed and why.
+
+Save the report with `-o`, for example `-o ./reports/audit.json`. Read the `findings` list in that
+file.

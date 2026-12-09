@@ -7,7 +7,7 @@ sidebar:
 ---
 
 The overall score is a weighted average of five components. Each component runs from 0 to 100. The
-weights are the SearchUnit scoring methodology weights without Brand Authority, which needs off-site
+weights follow the SearchUnit scoring methodology without Brand Authority, which needs off-site
 data. The [audit skill](/next/guides/audit-skill/) measures that component with web search and
 reports an overall with brand.
 
@@ -21,8 +21,8 @@ reports an overall with brand.
 
 Each answer block scores five dimensions: a direct answer, self-containment, structure, statistics,
 and uniqueness. The text citability is the mean of the blocks with 25 words or more. For crawler
-access, a bot that robots.txt closes on the audited path (`blocked` or `restricted`) scores 0; when
-robots.txt cannot be read, AI citability uses the text score alone.
+access, a bot that robots.txt closes on the audited path (`blocked` or `restricted`) scores 0. When
+the CLI cannot read robots.txt, AI citability uses the text score alone.
 
 The report names the components in short form: AI citability, Content quality (E-E-A-T), Technical
 foundations, Structured data, and Platform optimization.
@@ -32,10 +32,10 @@ Technical foundations scores five security headers: `hsts`, `csp`, `x_frame`, `x
 restricts framing (`'none'`, `'self'`, or a host other than `*`, including `https://*.example.com`).
 A scheme source such as `https:`, `https://*`, an empty list, `*`, or a wildcard that is not one
 site (`*.com`, `*.co.uk`, `*.github.io`) does not count. When that list is present and does not
-restrict, `X-Frame-Options` does not count either. On loopback, `hsts` is not counted. The
-permissions and cross-origin headers (`permissions_policy`, `cross_origin_opener_policy`,
-`cross_origin_embedder_policy`, and `cross_origin_resource_policy`) are reported as raw values. They
-do not change the score.
+restrict, `X-Frame-Options` does not count either. On loopback, the CLI does not count `hsts`. The
+CLI reports the permissions and cross-origin headers (`permissions_policy`,
+`cross_origin_opener_policy`, `cross_origin_embedder_policy`, and `cross_origin_resource_policy`) as
+raw values. They do not change the score.
 
 ## Score labels
 
@@ -85,9 +85,10 @@ one is `blocked` or `restricted`. ClaudeBot is a training bot, so it is not in t
 fires only when the canonical, meta robots, JSON-LD, or main content falls past the 2 MiB cut
 (`discovery.auditedPage.criticalPastIndexLimit`).
 
-Without CrUX field data for the URL or its origin, technical foundations moves the Core Web Vitals
-weight to its other parts, and its evidence is `mixed`. Core Web Vitals is then a risk estimate, not
-a measurement.
+With origin-level CrUX field data only, technical foundations keeps the Core Web Vitals weight and
+sets its evidence to `mixed`. Only URL-level CrUX data gives `direct` evidence. Without CrUX field
+data for the URL or its origin, technical foundations moves the Core Web Vitals weight to its other
+parts, and its evidence is `mixed`. Core Web Vitals is then a risk estimate, not a measurement.
 
 ## Findings
 

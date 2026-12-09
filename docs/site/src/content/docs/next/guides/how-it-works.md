@@ -23,7 +23,7 @@ See [Local dev server](/next/guides/local-dev-server/).
 
 ## What it fetches
 
-On a public URL, SearchUnit fetches:
+For `audit`, `geo-check`, and `seo-check` on a public URL, SearchUnit fetches:
 
 - The page you pass.
 - `/robots.txt`.
@@ -32,28 +32,34 @@ On a public URL, SearchUnit fetches:
   files in total.
 - `llms.txt` and `llms-full.txt`.
 - The page again with a mobile user agent. It compares the two versions.
-- On `audit` only: a status-only request to the first 25 same-site links on the page. Outbound links
-  are counted, never requested.
+- On `audit` only: a status-only request to the first 25 same-site links on the page. SearchUnit
+  counts outbound links and never requests them.
 - The Chrome UX Report (CrUX), when a key is set. Only `audit`, `geo-check`, and `seo-check` send
   the key. See [Chrome UX Report](/next/guides/chrome-ux-report/).
 
 The audit stays on the page you pass. The other URLs are evidence for that page. For example, the
 sitemap shows whether the page is listed, and robots.txt shows whether it is blocked.
 
+Narrower check commands fetch only the target page or file they inspect. `google-profile` makes no
+requests. `gsc` calls the Google Search Console API.
+
 ## Body cap
 
-The default body cap is 2 MiB. Set it with `--max-bytes` or `max_body_bytes`, from 1 KiB to 32 MiB.
-A body over the cap is an error. SearchUnit never returns a truncated document.
+The default body cap is 2 MiB. You can set it with `--max-bytes` or `max_body_bytes`, from 1 KiB to
+32 MiB. A body over the cap is an error. SearchUnit never returns a truncated document.
 
-HTML over 2 MiB is the `oversized_html` blocker only when you raise the cap, fetch the full page,
-and the canonical, meta robots, JSON-LD, or main content falls past the 2 MiB cut. Googlebot indexes
-only the first 2 MiB of the response, headers included, so the body is cut at 2 MiB minus the header
-bytes.
+HTML over 2 MiB triggers the `oversized_html` blocker only when you raise the cap and fetch the full
+page. Even then, it triggers only if the canonical, meta robots, JSON-LD, or main content falls past
+the 2 MiB cut. Googlebot indexes only the first 2 MiB of the response, headers included, so
+SearchUnit cuts the body at 2 MiB minus the header bytes.
 
-`robots.txt` feeds the score. `llms.txt` is reported as a finding and does not change the score. A
-missing file does not stop the page fetch.
+`robots.txt` feeds the score. SearchUnit reports `llms.txt` as a finding, and it does not change the
+score. A missing file does not stop the page fetch.
 
 ## Page kind and site type
 
-Page kind and site type come from schema.org types and `og:type`. The page kind is `home` only when
-the path is `/`. When those signals do not identify the page, the report shows `Undefined`.
+Page kind and site type come from schema.org types, `og:type`, and content signals. The page kind is
+`home` only when the path is `/` with no query string and no more specific kind (`product`,
+`article`, `profile`, or `listing`) matches first. SearchUnit also classifies a non-root page with a
+listing pattern (`listingPattern`) as `listing`. When those signals do not identify the page, the
+report shows `Undefined`.

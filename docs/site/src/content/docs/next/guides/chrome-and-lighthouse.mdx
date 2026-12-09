@@ -23,12 +23,12 @@ searchunit audit https://example.com -o ./reports/audit.json
 The CLI renders the page in headless Chrome and stores the result in `discovery.renderedPage`.
 Chrome comes from `CHROME_PATH`, or from the default install path.
 
-Chrome dials only the address that the CLI pinned, through a loopback proxy. An IP literal on
-another hop is refused.
+Chrome dials only the address that the CLI pinned, through a loopback proxy. The proxy refuses an IP
+literal on another hop.
 
 Finding `discovery:render` compares the raw HTML with the render:
 
-- A `noindex` on one side only fails. A canonical that differs after render fails. A canonical that
+- A `noindex` on only one side fails. A canonical that differs after render fails. A canonical that
   appears only after render warns.
 - A changed title, H1, or meta description warns. A schema type that appears only after render
   warns. A schema type that disappears after render does not warn.

@@ -1,11 +1,12 @@
 ---
 title: Installation
-description: Install the SearchUnit CLI from npm, or run it with npx. Requires Node.js 20 or newer.
+description:
+  Install the SearchUnit CLI from npm, or run it with npx. Requires Node.js 22.19.0 or newer.
 ---
 
 import PackageManagers from '../../../components/PackageManagers.astro';
 
-SearchUnit CLI runs on Node.js 20 or newer.
+SearchUnit CLI runs on Node.js 22.19.0 or newer.
 
 Install the package globally:
 
@@ -16,7 +17,7 @@ Install the package globally:
   bun={'bun add -g @searchunit/cli\nsearchunit --help'}
 />
 
-Or run it without installing:
+Or run the CLI without a global install:
 
 <PackageManagers
   npm='npx @searchunit/cli --help'
@@ -31,10 +32,10 @@ Chrome and Lighthouse are not npm dependencies. The CLI looks for them on your m
 only for `audit` with `--agent`, `--format json`, or a `.json` `-o` path. Without them the audit
 still runs, and the scores do not change.
 
-| Tool                   | What it adds                                                                                    | When it is missing                                                                                            |
-| ---------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Google Chrome          | Renders the page after JavaScript (`discovery.renderedPage`) and compares it with the raw HTML. | The render is `skipped` with reason `chrome-missing`. Set `CHROME_PATH` if Chrome is not in the default path. |
-| `lighthouse` on `PATH` | Lab metrics and failed audits in `lighthouse`.                                                  | `lighthouse.reason` is `binary-missing`, and `audit` prints a `note:` line on stderr.                         |
+| Tool                   | What it adds                                                                                       | When it is missing                                                                                             |
+| ---------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Google Chrome          | It renders the page after JavaScript (`discovery.renderedPage`) and compares it with the raw HTML. | The render is `skipped` with reason `chrome-missing`. If Chrome is not in the default path, set `CHROME_PATH`. |
+| `lighthouse` on `PATH` | It adds lab metrics and failed audits in `lighthouse`.                                             | `lighthouse.reason` is `binary-missing`, and `audit` prints a `note:` line on stderr.                          |
 
 <PackageManagers
   npm='npm install -g lighthouse'

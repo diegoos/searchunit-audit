@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-Run `searchunit <command> <target>`. Each alias runs the same command.
+The syntax is `searchunit <command> <target>`. Each alias runs the same command.
 
 | Command            | What it does                                                                                           | Alias                                  |
 | ------------------ | ------------------------------------------------------------------------------------------------------ | -------------------------------------- |
@@ -17,9 +17,9 @@ Run `searchunit <command> <target>`. Each alias runs the same command.
 | `meta-check`       | Title, description, canonical, Open Graph.                                                             | `meta-tags-test`                       |
 | `llms-txt-check`   | `llms.txt` and `llms-full.txt`.                                                                        | `llms-txt-validator`                   |
 | `security-headers` | HTTP security headers.                                                                                 | `security-headers-scan`                |
-| `google-profile`   | Google profile URL for the domain. Does not fetch.                                                     | `google-profile-finder`                |
+| `google-profile`   | Google profile URL for the domain. It does not fetch the page.                                         | `google-profile-finder`                |
 | `gsc`              | Read-only Search Console data for one URL. See [the gsc section](#gsc).                                | `search-console`                       |
-| `config`           | Get, set, or remove keys in `.searchunit.yaml`. Does not write report files.                           |                                        |
+| `config`           | Get, set, or remove keys in `.searchunit.yaml`. It does not write report files.                        |                                        |
 
 ```bash
 searchunit audit https://example.com
@@ -42,11 +42,12 @@ Every run is a page audit. The report title is `Page Audit`. A host target score
 
 ## geo-check
 
-Prints the GEO kind score and the GEO findings. Aliases: `ai-visibility`, `ai-visibility-check`.
+`geo-check` prints the GEO kind score and the GEO findings. Aliases: `ai-visibility`,
+`ai-visibility-check`.
 
 ## seo-check
 
-Prints the SEO kind score and the SEO findings.
+`seo-check` prints the SEO kind score and the SEO findings.
 
 ## schema-check, robots-check, meta-check, llms-txt-check, security-headers
 
@@ -55,8 +56,8 @@ calls CrUX.
 
 ## google-profile
 
-Builds the Google profile URL for the domain you pass. It does not fetch anything. Alias:
-`google-profile-finder`.
+`google-profile` builds the Google profile URL for the domain you pass. It does not fetch anything.
+Alias: `google-profile-finder`.
 
 ## gsc
 
@@ -65,7 +66,7 @@ subcommand runs one read.
 
 | Subcommand          | What it reads                                                        |
 | ------------------- | -------------------------------------------------------------------- |
-| `check`             | Whether the credential can be used. No URL.                          |
+| `check`             | Whether the CLI can use the credential. It takes no URL.             |
 | `queries`           | Up to 10 queries.                                                    |
 | `pages`             | Up to 25 pages.                                                      |
 | `query-pages`       | Up to 50 query and page pairs.                                       |
@@ -93,7 +94,7 @@ See [Search Console](/next/guides/search-console/) for the credentials and the d
 
 ## config
 
-Reads and writes `.searchunit.yaml`. See [Config](/next/reference/config/).
+`config` reads and writes `.searchunit.yaml`. See [Config](/next/reference/config/).
 
 ```bash
 searchunit config

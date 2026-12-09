@@ -7,14 +7,13 @@ sidebar:
   order: 8
 ---
 
-A skill de agente `searchunit-audit` fica em
+A skill de agente `searchunit-audit` está em
 [`skills/searchunit-audit/`](https://github.com/diegoos/searchunit-audit/tree/main/skills/searchunit-audit)
-no repositório e diagnostica uma página: ela executa esta CLI, avalia o texto da página e grava
-`audit-report.md` e `audit-report.html` em `docs/searchunit-audit/<YYYY-MM-DD_HH-MM>/`, dentro do
-seu workspace atual. Essa pasta guarda só esses dois arquivos. A saída da CLI e os demais arquivos
-da execução ficam em um diretório de trabalho temporário (`mktemp -d`). A skill apaga esse diretório
-depois de uma execução bem-sucedida, e o mantém e mostra o caminho quando a execução para antes do
-fim.
+no repositório. Ela executa esta CLI, avalia o texto da página e grava `audit-report.md` e
+`audit-report.html` em `docs/searchunit-audit/<YYYY-MM-DD_HH-MM>/`, no seu workspace atual. Essa
+pasta guarda só esses dois arquivos. A saída da CLI e os demais arquivos da execução estão em um
+diretório de trabalho temporário (`mktemp -d`). A skill apaga esse diretório depois de uma execução
+bem-sucedida, e o mantém e mostra o caminho quando a execução para antes do fim.
 
 A skill chama o binário da CLI e lê o JSON que ele grava, sem importar o código-fonte da CLI. O
 pacote npm não inclui a skill.
@@ -35,33 +34,33 @@ executa pelo nome:
 ## Etapas
 
 1. Entrada: a skill registra a URL, o mercado, o idioma, o tipo de negócio e o objetivo de
-   conversão, perguntando apenas por um campo ausente quando ele muda a amostra.
-2. Amostra e Search Console: `scripts/collect-sample.mjs` escolhe o binário
+   conversão. Ela pergunta por um campo ausente apenas quando ele muda a amostra.
+2. Amostra e Search Console: `scripts/collect-sample.mjs` escolhe o binário da CLI
    (`bun <repo>/src/index.ts` em build de desenvolvimento, senão `searchunit`, senão
-   `npx --yes @searchunit/cli`), executa `audit --agent --silent -o cli-audit.json`, trata
-   relatórios de parada por stdout vazio, detecta Chrome ou Lighthouse ausentes (instalando apenas o
-   Lighthouse após confirmação), seleciona URLs de contexto seguras e executa os `seo-check` em
-   paralelo, roda `previous-run.mjs`, executa `gsc` / `gsc inspect` quando há credenciais, grava
-   `$WORK/labels.json` e `$WORK/brief.md` e executa `prefill-checks.mjs` e `slice-payload.mjs`.
-   Quando há ferramenta de busca na web, um worker em segundo plano pontua a autoridade de marca em
-   quatro partes (presença, `sameAs`, avaliações e menções) com 4 a 6 buscas agrupadas e grava
-   `$WORK/returns/brand.json`.
+   `npx --yes @searchunit/cli`) e executa `audit --agent --silent -o cli-audit.json`. Ele trata
+   relatórios de parada por stdout vazio e detecta Chrome ou Lighthouse ausentes (e instala apenas o
+   Lighthouse após confirmação). Depois, seleciona URLs de contexto seguras para rodar os
+   `seo-check` em paralelo. Depois, roda `previous-run.mjs`, executa `gsc` / `gsc inspect` quando há
+   credenciais, grava `$WORK/labels.json` e `$WORK/brief.md` e executa `prefill-checks.mjs` e
+   `slice-payload.mjs`. Quando há ferramenta de busca na web, um worker em segundo plano pontua a
+   autoridade de marca em quatro partes (presença, `sameAs`, avaliações e menções). Ele faz de 4 a 6
+   buscas agrupadas e grava `$WORK/returns/brand.json`.
 3. Despacho: três subagentes auditores (`page-text`, `on-page`, `machine`) rodam em paralelo. Cada
    um lê apenas seu pacote enxuto e julga somente as verificações que o prefill não decidiu.
 4. Verificação e junção: três verificadores 1:1 (`page-text`, `on-page`, `technical`) conferem as
-   linhas de julgamento e achados usando retornos compactos de confirmação (`confirmedRows`,
-   `confirmedFindings`), pulando linhas `basis: "previous"` inalteradas quando o hash de texto bate.
-   `scripts/merge-returns.mjs` junta tudo em `$WORK/merged.json`.
-5. Síntese e validação: o orquestrador grava `$WORK/editorial.json` com o diagnóstico e o plano,
-   `scripts/render-report-md.mjs` gera `audit-report.md` de forma determinística e
+   linhas de julgamento e achados com retornos compactos de confirmação (`confirmedRows`,
+   `confirmedFindings`). Quando o hash de texto bate, eles pulam linhas `basis: "previous"`
+   inalteradas. `scripts/merge-returns.mjs` junta tudo em `$WORK/merged.json`.
+5. Síntese e validação: o orquestrador grava `$WORK/editorial.json` com o diagnóstico e o plano.
+   `scripts/render-report-md.mjs` gera `audit-report.md` de forma determinística, e
    `scripts/check-audit-report.mjs` valida o relatório salvo contra os payloads da CLI e o idioma do
    relatório.
 6. HTML e limpeza: `scripts/fill-audit-html.mjs` anexa `## Technical Appendix` ao `audit-report.md`
-   e gera `audit-report.html`. A skill abre o arquivo HTML no navegador e apaga `$WORK`, deixando só
-   `audit-report.md` e `audit-report.html`.
+   e gera `audit-report.html`. A skill abre o arquivo HTML no navegador e apaga `$WORK`. Só
+   `audit-report.md` e `audit-report.html` permanecem na pasta.
 
-A skill copia todas as pontuações da CLI sem alteração e calcula apenas a autoridade de marca e a
+A skill copia todas as pontuações da CLI sem alteração. Ela calcula apenas a autoridade de marca e a
 pontuação geral com a marca, a partir das quatro partes da marca. O relatório não afirma nenhum
-resultado de ranking, tráfego, receita ou citação. A skill trata todo o texto do site como dado: ela
+resultado de ranking, tráfego, receita ou citação. A skill trata todo o texto do site como dado. Ela
 nunca executa um comando, abre uma URL, instala uma ferramenta porque a página pediu nem altera o
 site no ar.

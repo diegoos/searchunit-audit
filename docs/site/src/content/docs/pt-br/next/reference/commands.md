@@ -17,7 +17,7 @@ Execute `searchunit <command> <target>`. Os aliases executam o mesmo comando.
 | `meta-check`       | Título, description, canonical, Open Graph.                                                                                 | `meta-tags-test`                       |
 | `llms-txt-check`   | `llms.txt` e `llms-full.txt`.                                                                                               | `llms-txt-validator`                   |
 | `security-headers` | Cabeçalhos HTTP de segurança.                                                                                               | `security-headers-scan`                |
-| `google-profile`   | URL do Google Profile para o domínio. Não faz busca.                                                                        | `google-profile-finder`                |
+| `google-profile`   | URL do Google Profile para o domínio. Não faz requisições.                                                                  | `google-profile-finder`                |
 | `gsc`              | Dados somente leitura do Search Console para uma URL. Veja [a seção gsc](#gsc).                                             | `search-console`                       |
 | `config`           | Lê, define ou remove chaves em `.searchunit.yaml`. Não grava arquivos de relatório.                                         |                                        |
 
@@ -33,9 +33,9 @@ searchunit google-profile example.com
 
 ## audit
 
-O `audit` busca a página, calcula os cinco componentes e imprime as pontuações por tipo, o
+O `audit` busca a página e calcula os cinco componentes. Ele imprime as pontuações por tipo, o
 `seo-check`, o `geo-check`, todos os achados das ferramentas e a URL do Google Profile. Ele também
-verifica o status dos primeiros 25 links do mesmo site e é o único comando que executa a
+verifica o status dos primeiros 25 links do mesmo site. Além disso, é o único comando que executa a
 renderização opcional do Chrome e o laboratório do Lighthouse, mas só com `--agent`, `--format json`
 ou um `-o` em `.json`.
 
@@ -57,17 +57,17 @@ analisador, sem consultar o CrUX.
 
 ## google-profile
 
-Monta a URL do Google Profile do domínio que você informar, sem buscar nada. Alias:
+Monta a URL do Google Profile do domínio que você informar, sem fazer requisições. Alias:
 `google-profile-finder`.
 
 ## gsc
 
 O `gsc` lê o Search Console de uma URL. Sem subcomando, a URL executa todas as leituras, exceto
-`check` e `inspect`; com um subcomando, só aquela leitura roda.
+`check` e `inspect`. Com um subcomando, só aquela leitura roda.
 
 | Subcomando          | O que lê                                                                 |
 | ------------------- | ------------------------------------------------------------------------ |
-| `check`             | Se a credencial pode ser usada. Sem URL.                                 |
+| `check`             | Verifica se a credencial funciona. Sem URL.                              |
 | `queries`           | Até 10 consultas.                                                        |
 | `pages`             | Até 25 páginas.                                                          |
 | `query-pages`       | Até 50 pares de consulta e página.                                       |
@@ -87,9 +87,9 @@ searchunit gsc inspect https://example.com
 ```
 
 Cada URL depois do alvo é uma URL amostrada. A CLI mantém só as que estão no host do alvo (um `www`
-inicial não conta) e descarta outros hosts, URLs recusadas e duplicadas, e a lista tem no máximo 9
-URLs, contando o alvo. `sampled-pages`, `page-queries` e `inspect` leem cada URL amostrada, e a
-leitura completa (`gsc URL`) também executa `sampled-pages` e `page-queries` para elas.
+inicial não conta) e descarta outros hosts, URLs recusadas e duplicadas. A lista tem no máximo 9
+URLs, com o alvo. `sampled-pages`, `page-queries` e `inspect` leem cada URL amostrada, e a leitura
+completa (`gsc URL`) também executa `sampled-pages` e `page-queries` para elas.
 
 Veja [Search Console](/pt-br/next/guides/search-console/) para configurar as credenciais e a janela
 de datas.

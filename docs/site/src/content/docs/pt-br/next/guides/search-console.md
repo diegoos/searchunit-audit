@@ -8,7 +8,7 @@ sidebar:
 ---
 
 O `gsc` lê o Google Search Console de uma URL pelo cliente
-[googleapis](https://www.npmjs.com/package/googleapis) e exibe os dados dessa URL. O `audit` nunca
+[googleapis](https://www.npmjs.com/package/googleapis) e mostra os dados dessa URL. O `audit` nunca
 chama o Search Console.
 
 ```bash
@@ -19,7 +19,7 @@ searchunit gsc query-pages https://example.com
 searchunit gsc inspect https://example.com
 ```
 
-Sem subcomando, uma URL executa todas as leituras, exceto `check` e `inspect`; com um subcomando, só
+Sem subcomando, uma URL executa todas as leituras, exceto `check` e `inspect`. Com um subcomando, só
 aquela leitura roda. A lista completa está em [Comandos](/pt-br/next/reference/commands/#gsc).
 
 Cada URL depois do alvo é uma URL amostrada:
@@ -29,19 +29,19 @@ searchunit gsc page-queries https://example.com https://example.com/blog/post
 ```
 
 A CLI mantém só as URLs amostradas que estão no host do alvo (um `www` inicial não conta) e descarta
-outros hosts, URLs recusadas e duplicadas. A lista tem no máximo 9 URLs, contando o alvo.
+outros hosts, URLs recusadas e duplicadas. A lista tem no máximo 9 URLs, com o alvo.
 `sampled-pages`, `page-queries` e `inspect` leem cada URL amostrada, e a leitura completa
 (`gsc URL`) também executa `sampled-pages` e `page-queries` para elas.
 
-O comando pula a execução e sai com código 0 quando falta a credencial, quando o token tem um escopo
-fora do conjunto permitido ou quando nenhuma propriedade corresponde à URL. Uma URL privada,
-link-local ou que não seja http é recusada.
+O comando pula a execução e sai com código 0 quando falta a credencial ou quando o token tem um
+escopo fora do conjunto permitido. O mesmo ocorre quando nenhuma propriedade corresponde à URL. O
+comando recusa uma URL privada, link-local ou que não seja http.
 
 ## Janela de datas
 
 Por padrão, a janela tem 28 dias finalizados e termina três dias atrás, no horário do Pacífico.
-`--init-date` e `--end-date` aceitam `YYYY-MM-DD`: com uma data só, o outro lado é preenchido com 30
-dias, e com as duas você define a janela inteira. `sitemaps` e `inspect` ignoram a janela.
+`--init-date` e `--end-date` aceitam `YYYY-MM-DD`. Com uma data só, o comando preenche o outro lado
+com 30 dias. Com as duas, você define a janela inteira. `sitemaps` e `inspect` ignoram a janela.
 
 ```bash
 searchunit gsc pages https://example.com --init-date=2026-01-01
@@ -49,10 +49,10 @@ searchunit gsc pages https://example.com --init-date=2026-01-01
 
 ## Conta de serviço (recomendada)
 
-1. Crie um projeto no Google Cloud e ative a API do Google Search Console.
-2. Crie uma conta de serviço e baixe a chave JSON dela.
-3. No Search Console, abra a propriedade, vá em Configurações e depois em Usuários e permissões, e
-   adicione o `client_email` da chave.
+1. Crie um projeto no Google Cloud. Depois, ative a API do Google Search Console.
+2. Crie uma conta de serviço. Depois, baixe a chave JSON dela.
+3. No Search Console, abra a propriedade. Vá em Configurações e depois em Usuários e permissões.
+   Adicione o `client_email` da chave.
 4. Aponte o SearchUnit para o arquivo.
 
 ```bash
@@ -65,12 +65,12 @@ searchunit gsc check
 ```
 
 O SearchUnit passa o arquivo para o `googleapis`, que pede somente o escopo
-`https://www.googleapis.com/auth/webmasters.readonly`. `GOOGLE_APPLICATION_CREDENTIALS` também é
-usada, desde que o arquivo tenha `"type": "service_account"`. O SearchUnit nunca imprime a chave
-privada.
+`https://www.googleapis.com/auth/webmasters.readonly`. O SearchUnit também usa
+`GOOGLE_APPLICATION_CREDENTIALS`, desde que o arquivo tenha `"type": "service_account"`. O
+SearchUnit nunca imprime a chave privada.
 
-A menos que você defina um projeto de cota, o `project_id` da conta de serviço é enviado como
-`x-goog-user-project`.
+A menos que você defina um projeto de cota, o SearchUnit envia o `project_id` da conta de serviço
+como `x-goog-user-project`.
 
 ## Token de acesso OAuth
 
@@ -101,7 +101,7 @@ e `https://www.googleapis.com/auth/webmasters.readonly`.
 
 Um token obtido com `gcloud auth application-default print-access-token` não tem projeto de cota, e
 o Search Console responde com HTTP 403. Para evitar isso, defina `GSC_QUOTA_PROJECT`,
-`gsc_quota_project` ou `GOOGLE_CLOUD_QUOTA_PROJECT`; se nenhum deles estiver definido, o SearchUnit
+`gsc_quota_project` ou `GOOGLE_CLOUD_QUOTA_PROJECT`. Se nenhum deles estiver definido, o SearchUnit
 lê `quota_project_id` das Application Default Credentials. A conta também precisa de permissão para
 usar o projeto (`roles/serviceusage.serviceUsageConsumer`).
 
@@ -109,6 +109,6 @@ Se houver um token de acesso, ele tem prioridade sobre o arquivo de credenciais.
 
 ## Onde guardar os segredos
 
-`gsc_access_token`, `gsc_quota_project`, `gsc_credentials` e `crux_api_key` só podem ficar na
+`gsc_access_token`, `gsc_quota_project`, `gsc_credentials` e `crux_api_key` só podem estar na
 configuração da home, e um `.searchunit.yaml` de projeto não consegue defini-las. Mantenha o token e
 a chave JSON fora do repositório.

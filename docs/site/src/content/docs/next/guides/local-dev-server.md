@@ -6,7 +6,9 @@ sidebar:
 ---
 
 A local target is `localhost`, `*.localhost`, any address in `127.0.0.0/8` (such as `127.0.0.1`), or
-`::1`, on any port. Use it to audit a dev server before the page goes live.
+`::1`, on any port.
+
+Use a local target to audit a dev server before the page goes live.
 
 ```bash
 searchunit audit localhost:3000
@@ -17,19 +19,19 @@ A target without a scheme uses `http://` on loopback.
 
 ## What changes on loopback
 
-- Redirects, robots.txt, the sitemap, and llms.txt may stay on the same loopback port.
-- Other private, link-local, and metadata hosts are refused. A public URL that redirects to loopback
-  is refused too.
-- The CLI does not call CrUX for a loopback URL, so technical foundations is scored without field
+- Redirects, robots.txt, the sitemap, and llms.txt can stay on the same loopback port.
+- SearchUnit refuses other private, link-local, and metadata hosts. It also refuses a public URL
+  that redirects to loopback.
+- The CLI does not call CrUX for a loopback URL, so it scores technical foundations without field
   Core Web Vitals. See [Scores](/next/guides/scores/).
 - A loopback origin counts as a secure context. E-E-A-T and technical HTTPS checks treat it as
-  HTTPS. Browsers ignore HSTS on loopback, so HSTS is not counted.
+  HTTPS. Browsers ignore HSTS on loopback, so the CLI does not count HSTS.
 
 ## Name resolution
 
-A loopback name can resolve to several addresses. SearchUnit pins the first address, in lookup
+A loopback name can resolve to more than one address. SearchUnit pins the first address, in lookup
 order, that accepts a TCP connection on the port. The probe waits 300 ms for each address. When none
-accepts, it keeps the first record. A dev server that listens only on `127.0.0.1` can be audited as
+accepts, it keeps the first record. You can audit a dev server that listens only on `127.0.0.1` as
 `http://localhost:<port>`.
 
 ## HTTPS readiness

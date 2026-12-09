@@ -45,14 +45,14 @@ output: table
 max_body_bytes: 2mb
 ```
 
-| Key                 | Default for             | Values                                                             |
-| ------------------- | ----------------------- | ------------------------------------------------------------------ |
-| `crux_api_key`      | Optional CrUX           | String. A missing key is not a failure.                            |
-| `gsc_access_token`  | Optional Search Console | OAuth access token. Home file or environment only.                 |
-| `gsc_quota_project` | Optional Search Console | Google Cloud project id or number. Home file or environment only.  |
-| `gsc_credentials`   | Optional Search Console | Path to a service account JSON key. Home file or environment only. |
-| `output`            | `--format`              | `table`, `json`, `html`, or `markdown`.                            |
-| `max_body_bytes`    | `--max-bytes`           | Bytes, or `kb` or `mb`. Default `2mb`.                             |
+| Key                 | Default for             | Values                                                                                                                                                                               |
+| ------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `crux_api_key`      | Optional CrUX           | String. A missing key is not a failure.                                                                                                                                              |
+| `gsc_access_token`  | Optional Search Console | OAuth access token. Home file or environment only.                                                                                                                                   |
+| `gsc_quota_project` | Optional Search Console | Google Cloud project id or number. Home file or environment only.                                                                                                                    |
+| `gsc_credentials`   | Optional Search Console | Path to a service account JSON key. Home file or environment only.                                                                                                                   |
+| `output`            | `--format`              | `table`, `json`, `html`, or `markdown`. `html` and `markdown` apply to `audit`, `geo-check`, and `seo-check`. Other commands fall back to `table`, and `config` always uses `table`. |
+| `max_body_bytes`    | `--max-bytes`           | Bytes, or `kb` or `mb`. Default `2mb`.                                                                                                                                               |
 
 ## Home-only keys
 
@@ -75,9 +75,10 @@ searchunit config set -g crux_api_key YOUR_KEY
 searchunit config remove -g crux_api_key
 ```
 
-`config` prints both file paths. A missing value shows as `not set`. When you set or remove a key,
-the CLI reprints the table and writes `Created` or `Updated` with the file path on stderr. `config`
-does not write report files.
+`config list` and `config list -g` print only the selected file path. `config`, `config <key>`,
+`config set`, and `config remove` print both file paths. A missing value shows as `not set`. When
+you set or remove a key, the CLI reprints the table and writes `Created` or `Updated` with the file
+path on stderr. `config` does not write report files.
 
 `config` prints `[redacted]` in place of a set value for `crux_api_key` and `gsc_access_token`. This
 applies to the table and to the JSON output.

@@ -33,13 +33,14 @@ other hosts, refused URLs, and duplicates. The list holds at most 9 URLs, includ
 `sampled-pages`, `page-queries`, and `inspect` read each sampled URL. The full read (`gsc URL`) runs
 `sampled-pages` and `page-queries` for them too.
 
-The command skips and exits 0 when the credential is missing, when the token has a scope outside the
-allowed set, or when no property matches the URL. A private, link-local, or non-http URL is refused.
+The command skips and exits 0 when the credential is missing or when no property matches the URL. It
+also skips when the token has a scope outside the allowed set. SearchUnit refuses a private,
+link-local, or non-http URL.
 
 ## Date window
 
-The default window is 28 finalized days, ending three days ago, in Pacific Time. `--init-date` and
-`--end-date` take `YYYY-MM-DD`. One date fills the other side with 30 days. Both dates form the
+The default window is 28 finalized days in Pacific Time, and it ends three days ago. `--init-date`
+and `--end-date` take `YYYY-MM-DD`. One date fills the other side with 30 days. Both dates form the
 window. `sitemaps` and `inspect` ignore the window.
 
 ```bash
@@ -48,10 +49,10 @@ searchunit gsc pages https://example.com --init-date=2026-01-01
 
 ## Service account (recommended)
 
-1. Create a Google Cloud project and enable the Google Search Console API.
-2. Create a service account and download its JSON key.
-3. In Search Console, open the property. Go to Settings, then Users and permissions, and add the
-   key's `client_email`.
+1. Create a Google Cloud project. Enable the Google Search Console API.
+2. Create a service account. Download its JSON key.
+3. In Search Console, open the property. Go to Settings, then Users and permissions. Add the key's
+   `client_email`.
 4. Point SearchUnit at the file.
 
 ```bash
@@ -64,14 +65,18 @@ searchunit gsc check
 ```
 
 SearchUnit passes the file to `googleapis`, which requests only
-`https://www.googleapis.com/auth/webmasters.readonly`. `GOOGLE_APPLICATION_CREDENTIALS` is used when
-the file has `"type": "service_account"`. SearchUnit never prints the private key.
+`https://www.googleapis.com/auth/webmasters.readonly`. SearchUnit uses
+`GOOGLE_APPLICATION_CREDENTIALS` when the file has `"type": "service_account"`. SearchUnit never
+prints the private key.
 
-The service account `project_id` is sent as `x-goog-user-project` unless you set a quota project.
+SearchUnit sends the service account `project_id` as `x-goog-user-project` unless you set a quota
+project.
 
 ## OAuth access token
 
-An access token lasts about one hour. Get one from `gcloud`:
+An access token lasts about one hour.
+
+Get one from `gcloud`:
 
 ```bash
 gcloud auth application-default login --scopes="openid,https://www.googleapis.com/auth/userinfo.email,https://www.googleapis.com/auth/webmasters.readonly,https://www.googleapis.com/auth/cloud-platform"
@@ -97,7 +102,7 @@ Allowed scopes are `openid`, `email`, `profile`, `https://www.googleapis.com/aut
 `https://www.googleapis.com/auth/webmasters.readonly`.
 
 A token from `gcloud auth application-default print-access-token` has no quota project, so Search
-Console returns HTTP 403. Set `GSC_QUOTA_PROJECT`, `gsc_quota_project`, or
+Console returns HTTP 403. You must set `GSC_QUOTA_PROJECT`, `gsc_quota_project`, or
 `GOOGLE_CLOUD_QUOTA_PROJECT`. When those are unset, SearchUnit reads `quota_project_id` from
 Application Default Credentials. The account needs permission to use the project
 (`roles/serviceusage.serviceUsageConsumer`).
@@ -107,4 +112,6 @@ An access token overrides the credentials file.
 ## Where to keep secrets
 
 `gsc_access_token`, `gsc_quota_project`, `gsc_credentials`, and `crux_api_key` are home-only keys. A
-project `.searchunit.yaml` cannot set them. Keep the token and the JSON key out of the repository.
+project `.searchunit.yaml` cannot set them.
+
+Keep the token and the JSON key out of the repository.
