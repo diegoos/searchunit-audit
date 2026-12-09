@@ -10,12 +10,12 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cli = join(root, 'dist', 'cli.js');
 
 describe('npm package contract', () => {
-  test('ships dist/cli.js as the bin, dist only, as a public scoped package for Node 20+', () => {
+  test('ships dist/cli.js as the bin, dist only, as a public scoped package for Node 22.19+', () => {
     expect(pkg.bin).toEqual({ searchunit: 'dist/cli.js' });
     expect(pkg.files).toEqual(['dist']);
     expect('private' in pkg).toBe(false);
     expect(pkg.publishConfig).toEqual({ access: 'public' });
-    expect(pkg.engines).toEqual({ node: '>=20' });
+    expect(pkg.engines).toEqual({ node: '>=22.19.0' });
   });
   test('VERSION matches package.json', () => {
     expect(VERSION).toBe(pkg.version);
