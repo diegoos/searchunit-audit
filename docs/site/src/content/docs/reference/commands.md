@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-Run `searchunit <command> <target>`. Each alias runs the same command.
+The syntax is `searchunit <command> <target>`. Each alias runs the same command.
 
 | Command            | What it does                                                                                           | Alias                                  |
 | ------------------ | ------------------------------------------------------------------------------------------------------ | -------------------------------------- |
@@ -17,9 +17,9 @@ Run `searchunit <command> <target>`. Each alias runs the same command.
 | `meta-check`       | Title, description, canonical, Open Graph.                                                             | `meta-tags-test`                       |
 | `llms-txt-check`   | `llms.txt` and `llms-full.txt`.                                                                        | `llms-txt-validator`                   |
 | `security-headers` | HTTP security headers.                                                                                 | `security-headers-scan`                |
-| `google-profile`   | Google profile URL for the domain. Does not fetch.                                                     | `google-profile-finder`                |
-| `gsc`              | Read-only Search Console data for one URL. See [below](#gsc).                                          | `search-console`                       |
-| `config`           | Get, set, or remove keys in `.searchunit.yaml`. Does not write report files.                           |                                        |
+| `google-profile`   | Google profile URL for the domain. It does not fetch the page.                                         | `google-profile-finder`                |
+| `gsc`              | Read-only Search Console data for one URL. See [the gsc section](#gsc).                                | `search-console`                       |
+| `config`           | Get, set, or remove keys in `.searchunit.yaml`. It does not write report files.                        |                                        |
 
 ```bash
 searchunit audit https://example.com
@@ -42,11 +42,12 @@ Every run is a page audit. The report title is `Page Audit`. A host target score
 
 ## geo-check
 
-Prints the GEO kind score and the GEO findings. Alias: `ai-visibility`.
+`geo-check` prints the GEO kind score and the GEO findings. Aliases: `ai-visibility`,
+`ai-visibility-check`.
 
 ## seo-check
 
-Prints the SEO kind score and the SEO findings.
+`seo-check` prints the SEO kind score and the SEO findings.
 
 ## schema-check, robots-check, meta-check, llms-txt-check, security-headers
 
@@ -55,49 +56,45 @@ calls CrUX.
 
 ## google-profile
 
-Builds the Google profile URL for the domain you pass. It does not fetch anything. Alias:
-`google-profile-finder`.
+`google-profile` builds the Google profile URL for the domain you pass. It does not fetch anything.
+Alias: `google-profile-finder`.
 
 ## gsc
 
 `gsc` reads Search Console for one URL. A URL alone runs every read except `check` and `inspect`. A
 subcommand runs one read.
 
-| Subcommand          | What it reads                                                                |
-| ------------------- | ---------------------------------------------------------------------------- |
-| `check`             | Whether the credential can be used. No URL.                                  |
-| `queries`           | Up to 10 queries.                                                            |
-| `pages`             | Up to 25 pages.                                                              |
-| `query-pages`       | Up to 50 query and page pairs.                                               |
-| `page-queries`      | Up to 10 queries for each sampled URL.                                       |
-| `sampled-pages`     | Totals for each sampled URL.                                                 |
-| `search-appearance` | Up to 25 search appearance values.                                           |
-| `discover`          | Up to 5 Discover pages.                                                      |
-| `google-news`       | Up to 5 Google News pages.                                                   |
-| `sitemaps`          | Sitemaps submitted in Search Console.                                        |
-| `inspect`           | Indexed version of each sampled URL. This read does not publish URL updates. |
+| Subcommand          | What it reads                                                        |
+| ------------------- | -------------------------------------------------------------------- |
+| `check`             | Whether the CLI can use the credential. It takes no URL.             |
+| `queries`           | Up to 10 queries.                                                    |
+| `pages`             | Up to 25 pages.                                                      |
+| `query-pages`       | Up to 50 query and page pairs.                                       |
+| `page-queries`      | Up to 10 queries for each sampled URL.                               |
+| `sampled-pages`     | Totals for each sampled URL.                                         |
+| `search-appearance` | Up to 25 search appearance values.                                   |
+| `discover`          | Up to 5 Discover pages.                                              |
+| `google-news`       | Up to 5 Google News pages.                                           |
+| `sitemaps`          | Sitemaps submitted in Search Console.                                |
+| `inspect`           | Indexed version of each URL. This read does not publish URL updates. |
 
 ```bash
 searchunit gsc check
 searchunit gsc pages https://example.com
 searchunit gsc query-pages https://example.com
-searchunit gsc page-queries https://example.com https://example.com/pricing
 searchunit gsc inspect https://example.com
 ```
 
-Extra URLs after the target are sampled URLs. Each sampled URL must be on the target host. A leading
-`www.` does not count. SearchUnit drops duplicates and URLs it refuses, such as private or non-http
-URLs. The sample holds at most 9 URLs, including the target.
-
-`sampled-pages`, `page-queries`, and `inspect` read each sampled URL. A URL alone also runs
-`sampled-pages` and `page-queries`. The other reads do not use the sample. Performance results list
-the sample in `urls`.
+Each URL after the target is a sampled URL. SearchUnit keeps the sampled URLs on the target host,
+and a leading `www` does not count. It drops other hosts, refused URLs, and duplicates. The list
+holds at most 9 URLs, including the target. `sampled-pages`, `page-queries`, and `inspect` read each
+sampled URL. The full read (`gsc URL`) runs `sampled-pages` and `page-queries` for them too.
 
 See [Search Console](/guides/search-console/) for the credentials and the date window.
 
 ## config
 
-Reads and writes `.searchunit.yaml`. See [Config](/reference/config/).
+`config` reads and writes `.searchunit.yaml`. See [Config](/reference/config/).
 
 ```bash
 searchunit config

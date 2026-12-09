@@ -4,7 +4,7 @@ description: Diagnose one live URL from a static HTML sample and SearchUnit CLI 
 disable-model-invocation: true
 argument-hint: help, or a URL. help explains setup, then stops.
 metadata:
-  version: 0.0.1
+  version: 0.0.2
   author: 'Diego Oliveira'
   tags:
     - audit

@@ -1,8 +1,6 @@
 ---
 title: Quick start
 description: Run your first audit on a public URL or a localhost dev server, and save a report.
-sidebar:
-  order: 2
 ---
 
 ## Audit a public URL
@@ -11,8 +9,9 @@ sidebar:
 npx @searchunit/cli audit https://example.com
 ```
 
-The report prints on stdout. Progress and `Wrote ...` lines go to stderr. Add `--silent` to hide
-them.
+The report prints on stdout. Progress and `Wrote ...` lines go to stderr.
+
+Add `--silent` to hide those lines.
 
 ## Audit a dev server
 

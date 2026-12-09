@@ -44,8 +44,8 @@ export default defineConfig({
   redirects: {
     '/': '/about/',
     '/pt-br/': '/pt-br/about/',
-    '/next/': '/next/about/',
-    '/pt-br/next/': '/pt-br/next/about/',
+    '/0.0.1/': '/0.0.1/about/',
+    '/pt-br/0.0.1/': '/pt-br/0.0.1/about/',
   },
   integrations: [
     starlight({
@@ -115,8 +115,8 @@ export default defineConfig({
       ],
       plugins: [
         starlightVersions({
-          current: { label: 'v0.0.1' },
-          versions: [{ slug: 'next', label: 'Next' }],
+          current: { label: 'v0.0.2' },
+          versions: [{ slug: '0.0.1', label: 'v0.0.1' }],
         }),
         starlightPageActions({ position: 'page-title' }),
         componentOverrides,

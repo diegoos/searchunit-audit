@@ -4,7 +4,7 @@ This folder holds the documentation site for the SearchUnit CLI, built with Star
 separate Bun package. The CLI never imports it, and the npm package does not ship it.
 
 English is the root locale. Brazilian Portuguese is under `/pt-br/`. The root pages are the latest
-stable version, `v0.0.1`. The `Next` version (`/next/`) holds the unreleased docs. The default URL
+stable version, `v0.0.2`. The `Next` version (`/next/`) holds the unreleased docs. The default URL
 never shows `Next`.
 
 The site is not deployed yet. `astro.config.mjs` sets `site` to `https://docs.searchunit.io`.

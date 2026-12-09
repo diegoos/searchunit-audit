@@ -1,6 +1,6 @@
 {
   "name": "@searchunit/cli",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Local CLI for deterministic SEO/GEO readiness audits",
   "keywords": [
     "audit",

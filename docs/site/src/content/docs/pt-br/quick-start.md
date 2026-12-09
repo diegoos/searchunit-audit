@@ -3,8 +3,6 @@ title: Início rápido
 description:
   Execute sua primeira auditoria em uma URL pública ou em um servidor de desenvolvimento em
   localhost, e salve um relatório.
-sidebar:
-  order: 2
 ---
 
 ## Auditar uma URL pública
@@ -14,7 +12,9 @@ npx @searchunit/cli audit https://example.com
 ```
 
 O relatório sai na saída padrão (stdout), enquanto o progresso e as linhas `Wrote ...` vão para o
-stderr. Use `--silent` se quiser escondê-los.
+stderr.
+
+Se quiser suprimir essas linhas, use `--silent`.
 
 ## Auditar um servidor de desenvolvimento
 
@@ -45,7 +45,7 @@ npx @searchunit/cli audit https://example.com -o ./reports/audit.json
 ```
 
 O `-o` grava um arquivo, e a extensão (`.json` ou `.md`) define o conteúdo dele. A saída padrão
-continua seguindo `--format`.
+ainda usa `--format`.
 
 ## Verificar falhas em um script
 

@@ -1,6 +1,6 @@
 ---
 title: About
-description: What SearchUnit CLI audits, how it reads a page, and where to go next.
+description: What SearchUnit CLI audits, how the optional data sources work, and where to go next.
 ---
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
@@ -26,13 +26,15 @@ JavaScript, and you need no account.
   <Card title="Optional field data">
     <ProductIcon name="core-web-vitals" />
 
-    CrUX adds field data to `audit`, `geo-check`, and `seo-check` when a key is set. See [Chrome UX Report](/guides/chrome-ux-report/). Search Console is the separate `gsc` command. See [Search Console](/guides/search-console/).
+    The Chrome UX Report (CrUX) adds field data to `audit`, `geo-check`, and `seo-check` when you set
+    a key. Search Console is the separate `gsc` command, and `audit` does not call it. See
+    [Chrome UX Report](/guides/chrome-ux-report/).
 
   </Card>
   <Card title="Reports">
     <ProductIcon name="reports" />
 
-    Print a table, Markdown, HTML, or JSON. Save it with `-o`. See [Options](/reference/options/).
+    Print a table, Markdown, HTML, or JSON. Save JSON or Markdown with `-o`. See [Options](/reference/options/).
 
   </Card>
 </CardGrid>
@@ -41,4 +43,4 @@ JavaScript, and you need no account.
 
 - [Installation](/installation/): install the package or run it with `npx`.
 - [Quick start](/quick-start/): run your first audit and save a report.
-- [Commands](/reference/commands/): every command and alias.
+- [Commands](/reference/commands/): see every command and alias.
