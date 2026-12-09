@@ -1,0 +1,865 @@
+/*
+ * Starlight component rules on SearchUnit tokens (theme.css).
+ * Unlayered, so these win over Starlight's @layer starlight.* rules.
+ */
+
+/* Header: flat fill with one 1px rule. */
+header.header {
+  background-color: var(--sl-color-bg-nav);
+  border-bottom: 1px solid var(--sl-color-hairline);
+}
+
+/* Mobile menu button: flat like the search icon, not Starlight's white floating disc with a shadow. */
+button.sl-menu-button {
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--sl-color-gray-1);
+}
+
+button.sl-menu-button:hover {
+  background-color: var(--sl-color-gray-6);
+}
+
+/* Focus ring for the controls in this file. Each selector keeps its own specificity. */
+button.sl-menu-button:focus-visible,
+button[data-open-modal]:focus-visible,
+.sidebar-version starlight-version-select select:focus-visible,
+.sidebar-content a:focus-visible,
+.right-sidebar-panel nav a:focus-visible,
+mobile-starlight-toc .dropdown a:focus-visible,
+.page-title-row .action-button:focus-visible,
+.page-title-row .dropdown-item:focus-visible,
+.language-select select:focus-visible,
+.pagination-links a:focus-visible,
+.expressive-code pre:focus-visible {
+  outline: 2px solid var(--sl-color-text-accent);
+  outline-offset: 2px;
+}
+
+/* Page frame: the header row, sidebar, content, and TOC share one centered width (--su-page-max). */
+@media (min-width: 50rem) {
+  /* Starlight's 24px outer padding would stack on the inset below. The 16px inset on the inner row is the only one, so the logo lines up with the left sidebar content, and the theme toggle with the TOC. */
+  header.header {
+    padding-inline: 0;
+  }
+
+  header.header > .header {
+    max-width: var(--su-page-max);
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  .sidebar-pane {
+    inset-inline-start: max(0px, (100% - var(--su-page-max)) / 2);
+  }
+
+  /* The pane scrolls, so its overflow would clip a child that sits left of it. A fixed pseudo-element escapes that clip,
+   * and it fills the canvas strip from the viewport edge to the pane. It does not move when the pane scrolls. */
+  .sidebar-pane::before {
+    content: '';
+    position: fixed;
+    inset-block: var(--sl-nav-height) 0;
+    inset-inline-start: 0;
+    width: max(0px, (100% - var(--su-page-max)) / 2);
+    background-color: var(--sl-color-bg-sidebar);
+  }
+
+  /* Explicit width: auto margins make a flex child size to its content, and wide tables would push past the viewport. */
+  .main-frame {
+    width: 100%;
+    max-width: var(--su-page-max);
+    margin-inline: auto;
+  }
+
+  /* Content fills the center: from the left sidebar to the TOC (or the frame edge), with a fixed gap on each side. */
+  :root[data-has-sidebar] .content-panel {
+    padding-inline: var(--su-content-gap);
+  }
+
+  :root[data-has-sidebar] .sl-container {
+    max-width: none;
+  }
+
+  /* Starlight's search column is 1fr. Right-align the pill so it sits just before the GitHub icon.
+   * The grid gap is --sl-nav-gap (1rem, or 1.5rem from 72rem). Pull the column in so the visible gap stays 1rem. */
+  .header > div:nth-child(2) {
+    justify-content: flex-end;
+    margin-inline-end: calc(1rem - var(--sl-nav-gap));
+  }
+
+  /* Control borders use gray-4 (3.5:1 or more on the page and on the control fill, WCAG 1.4.11). starlight-versions' unlayered
+   * VersionSearch rules set the same properties, so the selector carries the site-search element to win. */
+  site-search button[data-open-modal] {
+    height: 2.25rem;
+    max-width: 22rem;
+    padding-inline: 0.75rem 0.5rem;
+    border-radius: 9999px;
+    border-color: var(--sl-color-gray-4);
+    background-color: var(--su-surface-mid);
+    font-size: var(--sl-text-sm);
+  }
+
+  /* VersionSearch darkens the hover border to gray-2. Keep gray-4 on hover too. */
+  site-search button[data-open-modal]:hover {
+    border-color: var(--sl-color-gray-4);
+  }
+
+  /* Shortcut: two keycap chips (⌘ and K). The outer kbd is only the wrapper, so it keeps Starlight's display classes. */
+  site-search button[data-open-modal] > kbd {
+    gap: 0.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  site-search button[data-open-modal] kbd kbd {
+    min-width: 1.5rem;
+    padding: 0.125rem 0.375rem;
+    border: 0;
+    border-radius: var(--su-radius-sm);
+    background-color: var(--su-surface-top);
+    color: var(--sl-color-gray-2);
+    text-align: center;
+  }
+
+  /* The toggle's 40px hit area carries 10px of padding around the 20px icon. Pull it back so the icon meets the TOC edge. */
+  .right-group .theme-toggle {
+    margin-inline-end: -0.625rem;
+  }
+}
+
+/* The TOC column pins to the right edge of the frame, not to the leftover space in the flow. */
+@media (min-width: 72rem) {
+  .right-sidebar {
+    right: max(0px, (100% - var(--su-page-max)) / 2);
+    left: auto;
+    width: var(--sl-sidebar-width);
+  }
+
+  /* The TOC column keeps its width, and the content pane takes the rest of the row. */
+  :root[data-has-sidebar][data-has-toc] .right-sidebar-container {
+    width: var(--sl-sidebar-width);
+    flex: none;
+  }
+
+  :root[data-has-sidebar][data-has-toc] .main-pane {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+}
+
+/* Text zoom: the Sidebar script sets data-compact-toc when the viewport is narrower than the 72rem TOC breakpoint
+ * at the current root font size. The TOC hides, and the content centers in the frame. */
+:root[data-compact-toc] {
+  --__toc-width: 0rem;
+  --sl-content-margin-inline: auto;
+}
+
+:root[data-compact-toc] .right-sidebar-container {
+  display: none;
+}
+
+/* Page panes: one flat surface. No rules between the sidebars, the title, and the content. */
+.sidebar-pane,
+.right-sidebar,
+.content-panel + .content-panel {
+  border: 0;
+}
+
+/* Title and lead read as one block, like a page header. */
+.content-panel:has(+ .content-panel) {
+  padding-bottom: 0;
+}
+
+.content-panel + .content-panel {
+  padding-top: 0.75rem;
+}
+
+/* The language select lives next to the logo (SiteTitle); hide Starlight's copy in the right group. */
+.right-group > starlight-lang-select {
+  display: none;
+}
+
+/* Pagefind placeholder: Pagefind dims it to 20% opacity (1.7:1 on dark). Use the text tone at full opacity. */
+#starlight__search .pagefind-ui__search-input::placeholder {
+  color: var(--sl-color-gray-3);
+  opacity: 1;
+}
+
+/* The search field is a control: its border meets 3:1 (gray-4), and focus uses the accent text tone. Starlight's scoped rules
+ * use the accent fill (primary, 2.9:1 on dark) and gray-5, so these selectors carry more specificity. */
+#starlight__search .pagefind-ui__form .pagefind-ui__search-input {
+  --pagefind-ui-border: var(--sl-color-gray-4);
+}
+
+#starlight__search .pagefind-ui__form .pagefind-ui__search-input:focus {
+  --pagefind-ui-border: var(--sl-color-text-accent);
+}
+
+#starlight__search .pagefind-ui__form .pagefind-ui__search-clear:focus {
+  outline-color: var(--sl-color-text-accent);
+}
+
+/* Phones hide the search label with display: none, which would empty the button's name. Visually hide it instead. */
+@media (max-width: 49.99rem) {
+  button[data-open-modal] > span.sl-hidden {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+button > kbd {
+  border-radius: var(--su-radius-sm);
+  font-family: var(--__sl-font-mono);
+  font-size: var(--sl-text-2xs);
+}
+
+/* Sidebar: group captions and links use the primary text tone in both themes (7:1 or more on the nav fill and the drawer canvas).
+ * Hierarchy comes from case, size, weight, and the active pill, not from a muted gray. */
+.sidebar-content .group-label .large {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sl-color-gray-1);
+}
+
+/* Groups get 16px between them (Starlight: 8px). Items get a little more air. */
+.sidebar-content ul.top-level > li + li {
+  margin-top: 1rem;
+}
+
+.sidebar-content a {
+  position: relative;
+  padding: 0.5em 0.625rem;
+  border-radius: var(--su-radius-md);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-1);
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+/* Top-level link (Changelog) gets Starlight's large class, which is semibold. Inactive links are regular weight. */
+.sidebar-content a.large {
+  font-weight: 400;
+}
+
+/* Drawer links: taller touch targets (about 40px) on phones. */
+@media (max-width: 49.99rem) {
+  .sidebar-content a {
+    padding-block: 0.625rem;
+  }
+}
+
+.sidebar-content a:hover {
+  color: var(--sl-color-gray-1);
+  background-color: var(--sl-color-gray-6);
+}
+
+.sidebar-content a[aria-current='page'] {
+  font-weight: 600;
+  color: var(--su-nav-active);
+  background-color: var(--sl-color-gray-6);
+}
+
+.sidebar-content a[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  inset-block: 0.3em;
+  inset-inline-start: calc(-0.5rem - 1px);
+  width: 2px;
+  border-radius: 2px;
+  background-color: var(--sl-color-text-accent);
+}
+
+.sidebar-content .caret {
+  color: var(--sl-color-gray-4);
+}
+
+/* Version select: compact full-width control at the top of the left sidebar. */
+.sidebar-version:not(:has(starlight-version-select)) {
+  display: none;
+}
+
+.sidebar-version starlight-version-select label {
+  position: relative;
+  display: flex;
+  width: 100%;
+  border: 1px solid var(--sl-color-gray-4);
+  border-radius: var(--su-radius-md);
+  background-color: var(--su-surface-mid);
+  color: var(--sl-color-gray-2);
+}
+
+.sidebar-version starlight-version-select label:hover {
+  color: var(--sl-color-gray-1);
+}
+
+.sidebar-version starlight-version-select select {
+  width: 100%;
+  padding: 0.4375rem 2rem;
+  border-radius: var(--su-radius-md);
+  font-size: var(--sl-text-sm);
+  cursor: pointer;
+}
+
+.sidebar-version > starlight-version-select {
+  display: block;
+  min-width: 0;
+}
+
+/* Phones: 16px minimum on focusable form controls, so iOS Safari does not zoom the page on focus. */
+@media (max-width: 49.99rem) {
+  .sidebar-version starlight-version-select select {
+    font-size: 1rem;
+  }
+
+  starlight-lang-select select {
+    font-size: 1rem;
+  }
+
+  #starlight__search .pagefind-ui__search-input {
+    font-size: 1rem;
+  }
+}
+
+.sidebar-version starlight-version-select .label-icon {
+  inset-inline-start: 0.625rem;
+}
+
+.sidebar-version starlight-version-select .caret-icon {
+  inset-inline-end: 0.5rem;
+}
+
+/* On this page: normal-case semibold title, 13px muted items, one continuous rail,
+ * active item in accent on a tinted pill with an accent marker on the rail. */
+#starlight__on-this-page {
+  margin-bottom: 0.625rem;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--sl-color-gray-1);
+}
+
+.right-sidebar-panel nav > ul,
+mobile-starlight-toc .dropdown > ul {
+  border-inline-start: 1px solid var(--sl-color-hairline);
+}
+
+.right-sidebar-panel nav a,
+mobile-starlight-toc .dropdown a {
+  position: relative;
+  padding-block: 0.4375rem;
+  padding-inline: calc(0.75rem + 0.875rem * var(--depth, 0)) 0.5rem;
+  border-radius: var(--su-radius-md);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--sl-color-gray-3);
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.right-sidebar-panel nav a:hover,
+mobile-starlight-toc .dropdown a:hover {
+  color: var(--sl-color-gray-1);
+  background-color: var(--sl-color-gray-6);
+}
+
+.right-sidebar-panel nav a[aria-current='true'],
+mobile-starlight-toc .dropdown a[aria-current='true'] {
+  color: var(--sl-color-text-accent);
+  font-weight: 500;
+  background-color: var(--sl-color-gray-6);
+}
+
+.right-sidebar-panel nav a[aria-current='true']::before,
+mobile-starlight-toc .dropdown a[aria-current='true']::before {
+  content: '';
+  position: absolute;
+  inset-block: 0.25rem;
+  inset-inline-start: -1px;
+  width: 2px;
+  border-radius: 2px;
+  background-color: var(--sl-color-text-accent);
+}
+
+/* Mobile "On this page" control: a button-like toggle, so its border meets the 3:1 control rule. */
+mobile-starlight-toc .toggle {
+  border-color: var(--sl-color-gray-4);
+}
+
+/* Mobile dropdown: same rail and pill as desktop, without row separators or the check mark. */
+mobile-starlight-toc .dropdown > ul {
+  margin-inline: 1rem;
+  padding-block: 0.5rem;
+}
+
+mobile-starlight-toc .dropdown a {
+  justify-content: flex-start;
+  border-top: 0;
+  padding-block: 0.375rem;
+}
+
+mobile-starlight-toc .dropdown a[aria-current='true']::after {
+  content: none;
+}
+
+/* Asides: solid tinted container, 2px hue border, roomy padding, title in the light hue. */
+.starlight-aside {
+  margin-block: 1.5rem;
+  padding: 1.5rem 1.75rem;
+  border: 2px solid var(--su-aside);
+  border-radius: var(--su-radius-lg);
+  background-color: var(--su-aside-fill);
+  color: var(--sl-color-gray-1);
+}
+
+.starlight-aside--note {
+  --su-aside: var(--su-note);
+  --su-aside-fill: var(--su-note-fill);
+  --su-aside-text: var(--su-note-text);
+}
+
+.starlight-aside--tip {
+  --su-aside: var(--su-tip);
+  --su-aside-fill: var(--su-tip-fill);
+  --su-aside-text: var(--su-tip-text);
+}
+
+.starlight-aside--caution {
+  --su-aside: var(--su-caution);
+  --su-aside-fill: var(--su-caution-fill);
+  --su-aside-text: var(--su-caution-text);
+}
+
+.starlight-aside--danger {
+  --su-aside: var(--su-danger);
+  --su-aside-fill: var(--su-danger-fill);
+  --su-aside-text: var(--su-danger-text);
+}
+
+.starlight-aside__title {
+  gap: 0.5rem;
+  font-size: var(--sl-text-lg);
+  font-weight: 600;
+  color: var(--su-aside-text);
+}
+
+.starlight-aside__title + .starlight-aside__content {
+  margin-top: 0.75rem;
+}
+
+/* Cards: quiet surface, 12px radius, icon tile above the title. */
+.card {
+  padding: 1.25rem;
+  border: 1px solid var(--sl-color-gray-4);
+  border-radius: var(--su-radius-lg);
+  background-color: var(--sl-color-gray-7);
+}
+
+.card .body {
+  display: contents;
+}
+
+.card .product-icon {
+  order: -1;
+}
+
+.card .body > :not(.product-icon) {
+  order: 1;
+}
+
+/* Lead: the first paragraph under the H1 reads as muted intro text. */
+.sl-markdown-content > p:first-child {
+  margin-top: 1rem;
+  color: var(--sl-color-gray-3);
+  font-size: var(--sl-text-lg);
+  line-height: 1.55;
+}
+
+/* Page actions (starlight-page-actions, position page-title): one row of text actions under the title, with 1px dividers.
+ * The plugin's scoped rules carry an attribute selector, so these rules scope to .page-title-row to win on specificity.
+ * Text uses gray-3, which passes 4.5:1 on both surfaces. */
+.page-title-row .actions-container {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin-top: 0.75rem;
+  /* The 0.5rem button padding would indent the first icon past the title edge. Pull the row back to the title. */
+  margin-inline-start: -0.5rem;
+}
+
+.page-title-row .dropdown-container {
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+/* Each item after the first gets a divider centered in the 1rem gap. */
+.page-title-row .actions-container > * + *,
+.page-title-row .dropdown-container > * + * {
+  position: relative;
+}
+
+.page-title-row .actions-container > * + *::before,
+.page-title-row .dropdown-container > * + *::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  inset-inline-start: -0.5rem;
+  width: 0;
+  height: 1.25rem;
+  border-inline-start: 1px solid var(--sl-color-hairline);
+  transform: translate(-50%, -50%);
+}
+
+/* Text action: 32px hit area, no fill and no border. Hover brightens the text and underlines it. */
+.page-title-row .action-button {
+  height: 2rem;
+  padding-inline: 0.5rem;
+  border: 0;
+  border-radius: var(--su-radius-sm);
+  background-color: transparent;
+  color: var(--sl-color-gray-3);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: color 150ms ease;
+}
+
+.page-title-row .action-button:hover {
+  color: var(--sl-color-gray-1);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+.page-title-row .action-button[aria-expanded='true'] {
+  color: var(--sl-color-gray-1);
+}
+
+/* Forced colors drops background fills. The divider keeps a system-color border. */
+@media (forced-colors: active) {
+  .page-title-row .actions-container > * + *::before,
+  .page-title-row .dropdown-container > * + *::before {
+    border-inline-start-color: CanvasText;
+  }
+}
+
+/* Content: inline code, tables, blockquotes. Code blocks are styled by Expressive Code. */
+.sl-markdown-content :not(pre) > code {
+  padding: 0.2em 0.35em;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: var(--su-radius-sm);
+  color: var(--sl-color-gray-1);
+  font-size: 0.875em;
+  /* Flags such as --format json break at the hyphen on normal widths. Keep each code span on one line there. */
+  white-space: nowrap;
+}
+
+/* Phones and the compact TOC layout: long code spans wrap instead of pushing past the column (WCAG 1.4.10, 1.4.4). */
+@media (max-width: 49.99rem) {
+  .sl-markdown-content :not(pre) > code {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+}
+
+:root[data-compact-toc] .sl-markdown-content :not(pre) > code {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+/* Tables: 32px above and below, so they do not sit on the text or the next tabs. */
+.sl-markdown-content table {
+  margin-block: 2rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: var(--su-radius-lg);
+  font-size: var(--sl-text-sm);
+}
+
+.sl-markdown-content th,
+.sl-markdown-content td {
+  padding: 0.625rem 0.875rem;
+  border-bottom: 1px solid var(--sl-color-hairline);
+}
+
+.sl-markdown-content tr:last-child td {
+  border-bottom: 0;
+}
+
+.sl-markdown-content th {
+  background-color: var(--sl-color-gray-6);
+  font-weight: 600;
+  color: var(--sl-color-gray-1);
+}
+
+.sl-markdown-content blockquote {
+  border-inline-start-color: var(--sl-color-text-accent);
+  color: var(--sl-color-text);
+}
+
+/* Block rhythm (DESIGN.md scale): h2 48px above, h3 32px above, 12px from a heading down to its text.
+ * Starlight puts the heading gap on the wrapper div, so the rules target the wrapper. */
+.sl-markdown-content .sl-heading-wrapper.level-h2 {
+  margin-top: 3rem;
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h3 {
+  margin-top: 2rem;
+}
+
+.sl-markdown-content .sl-heading-wrapper + * {
+  margin-top: 0.75rem;
+}
+
+/* List items: 8px between items, up from Starlight's 4px. */
+.sl-markdown-content li + li {
+  margin-top: 0.5rem;
+}
+
+/* Code blocks: 1px edge, a title bar on surface low over the technical body, soft shadow. */
+.expressive-code {
+  --ec-brdRad: var(--su-radius-lg);
+  --ec-brdWd: 1px;
+  --ec-brdCol: var(--su-code-border);
+  --ec-codeBg: var(--su-code);
+  --ec-frm-edBg: var(--su-code);
+  --ec-frm-trmBg: var(--su-code);
+  --ec-frm-edTabBarBg: var(--su-surface-low);
+  --ec-frm-edActTabBg: var(--su-surface-low);
+  --ec-frm-trmTtbBg: var(--su-surface-low);
+  --ec-frm-edTabBarBrdBtmCol: transparent;
+  --ec-frm-trmTtbBrdBtmCol: transparent;
+  --ec-frm-frameBoxShdCssVal: 0 1px 3px rgb(0 0 0 / 0.35);
+}
+
+:root[data-theme='light'] .expressive-code {
+  --ec-frm-frameBoxShdCssVal: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+/* Heading anchor links: 24px wide at least (WCAG 2.5.8). Padding widens the target, and a matching negative
+ * margin keeps the icon where it was, so the heading layout does not move. */
+.sl-markdown-content .sl-anchor-link {
+  --su-anchor-pad: max(0px, (1.5rem - var(--sl-anchor-icon-size)) / 2);
+  margin-inline-start: calc(-1 * var(--sl-anchor-icon-size) - var(--su-anchor-pad));
+  padding-inline: var(--su-anchor-pad);
+}
+
+/* Tabs: hairline rail; the selected tab is a filled, top-rounded tab sitting on the rail. */
+starlight-tabs [role='tablist'] {
+  border-bottom: 2px solid var(--sl-color-hairline);
+}
+
+starlight-tabs [role='tab'] {
+  margin-bottom: -2px;
+  padding: 0.5rem 1.25rem;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--su-radius-md) var(--su-radius-md) 0 0;
+  color: var(--sl-color-gray-3);
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+starlight-tabs [role='tab']:hover {
+  color: var(--sl-color-gray-1);
+}
+
+starlight-tabs [role='tab'][aria-selected='true'] {
+  border-bottom-color: var(--sl-color-text-accent);
+  background-color: var(--su-code);
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
+
+/* A code block right under its tabs gets a small gap, like the reference. */
+starlight-tabs [role='tabpanel'] > .expressive-code {
+  margin-top: 1.5rem;
+}
+
+/* Page end: 48px above the edit link, 32px of air under the pagination row. */
+.content-panel footer {
+  margin-top: 3rem;
+  padding-bottom: 2rem;
+}
+
+/* Pagination: compact link cards on one row. Each takes at most 45%, so the 10% gap sits between them.
+ * A lone next link still sits on the end side, because its start margin takes the free space. */
+.pagination-links {
+  display: flex;
+}
+
+.pagination-links a {
+  flex: 0 1 45%;
+  max-width: 45%;
+  gap: 0.5rem;
+  padding: 0.625rem 0.875rem;
+  /* Link cards are controls: their border meets 3:1 (WCAG 1.4.11). */
+  border-color: var(--sl-color-gray-4);
+  border-radius: var(--su-radius-lg);
+  background-color: var(--sl-color-gray-7);
+  box-shadow: none;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.pagination-links a[rel='next'] {
+  margin-inline-start: auto;
+}
+
+.pagination-links a:hover {
+  border-color: var(--sl-color-text-accent);
+  background-color: var(--sl-color-gray-6);
+}
+
+.pagination-links a svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--sl-color-gray-3);
+}
+
+.pagination-links a > span {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--sl-color-gray-3);
+}
+
+.pagination-links .link-title {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--sl-color-gray-1);
+}
+
+@media (max-width: 49.99rem) {
+  .pagination-links {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .pagination-links a {
+    flex-basis: auto;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .pagination-links a[rel='next'] {
+    margin-inline-start: 0;
+  }
+}
+
+/* Reduced motion: no color transitions on the sidebar, nav, controls, tabs, or pagination. */
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-content a,
+  .page-title-row .action-button,
+  .page-title-row .dropdown-item,
+  .pagination-links a,
+  .right-sidebar-panel nav a,
+  mobile-starlight-toc .dropdown a,
+  starlight-tabs [role='tab'] {
+    transition: none;
+  }
+}
+
+/* Forced colors drops background fills, so the current-item pill and rail disappear. Keep an outline and an underline. */
+@media (forced-colors: active) {
+  .sidebar-content a[aria-current='page'],
+  .right-sidebar-panel nav a[aria-current='true'],
+  mobile-starlight-toc .dropdown a[aria-current='true'] {
+    outline: 2px solid;
+    outline-offset: -2px;
+    text-decoration: underline;
+  }
+}
+
+/* Scrollbars: thin, with a transparent track and a rounded thumb. The 15px track keeps the default width, so the sidebar text does not move.
+ * Blink and WebKit use ::-webkit-scrollbar. Setting scrollbar-color there turns that styling off in Chrome 121+, and
+ * scrollbar-color cannot draw an inset pill. Firefox gets the standard properties. Forced colors keeps the system scrollbar. */
+@supports selector(::-webkit-scrollbar) {
+  @media not (forced-colors: active) {
+    :is(
+      html,
+      .sidebar-pane,
+      .right-sidebar,
+      .expressive-code pre,
+      .dialog-frame
+    )::-webkit-scrollbar {
+      width: 15px;
+      height: 15px;
+      background: transparent;
+    }
+
+    :is(
+      html,
+      .sidebar-pane,
+      .right-sidebar,
+      .expressive-code pre,
+      .dialog-frame
+    )::-webkit-scrollbar-track,
+    :is(
+      html,
+      .sidebar-pane,
+      .right-sidebar,
+      .expressive-code pre,
+      .dialog-frame
+    )::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    :is(
+      html,
+      .sidebar-pane,
+      .right-sidebar,
+      .expressive-code pre,
+      .dialog-frame
+    )::-webkit-scrollbar-button {
+      display: none;
+    }
+
+    /* The transparent 3.5px border insets the thumb from the scrollbar edge, so the visible pill is about 8px wide. */
+    :is(
+      html,
+      .sidebar-pane,
+      .right-sidebar,
+      .expressive-code pre,
+      .dialog-frame
+    )::-webkit-scrollbar-thumb {
+      border: 3.5px solid transparent;
+      border-radius: 9999px;
+      background-color: var(--su-scrollbar-thumb);
+      background-clip: padding-box;
+    }
+
+    :is(
+        html,
+        .sidebar-pane,
+        .right-sidebar,
+        .expressive-code pre,
+        .dialog-frame
+      )::-webkit-scrollbar-thumb:hover {
+      background-color: var(--su-scrollbar-thumb-hover);
+    }
+  }
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  @media not (forced-colors: active) {
+    :is(html, .sidebar-pane, .right-sidebar, .expressive-code pre, .dialog-frame) {
+      scrollbar-width: thin;
+      scrollbar-color: var(--su-scrollbar-thumb) transparent;
+    }
+  }
+}

@@ -1,0 +1,45 @@
+---
+title: Sobre
+description:
+  O que o SearchUnit CLI audita, como as fontes de dados opcionais funcionam e por onde seguir.
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import ProductIcon from '../../../components/ProductIcon.astro';
+
+Com a CLI do SearchUnit, você audita uma página web pela linha de comando e descobre se ela está
+pronta para SEO e GEO. A CLI busca a página, lê o HTML estático e mostra as pontuações e os achados.
+Nada disso depende do JavaScript da página, e você não precisa criar conta.
+
+<CardGrid>
+  <Card title="Uma página por execução">
+    <ProductIcon name="site-audit" />
+
+    O alvo pode ser uma URL pública ou um servidor de desenvolvimento em localhost, e cada execução audita só essa página. Veja [Comandos](/pt-br/reference/commands/).
+
+  </Card>
+  <Card title="HTML estático">
+    <ProductIcon name="geo-scanner" />
+
+    As pontuações saem do HTML que o servidor envia, o mesmo que os rastreadores de IA leem. Veja [Como funciona](/pt-br/guides/how-it-works/).
+
+  </Card>
+  <Card title="Dados de campo opcionais">
+    <ProductIcon name="core-web-vitals" />
+
+    Com uma chave definida, o Chrome UX Report (CrUX) adiciona dados de campo a `audit`, `geo-check` e `seo-check`. O Search Console está em um comando à parte, o `gsc`, que o `audit` não chama. Veja [Chrome UX Report](/pt-br/guides/chrome-ux-report/).
+
+  </Card>
+  <Card title="Relatórios">
+    <ProductIcon name="reports" />
+
+    Escolha o formato do relatório (tabela, Markdown, HTML ou JSON) na saída padrão. Use `-o` para salvar JSON ou Markdown. Veja [Opções](/pt-br/reference/options/).
+
+  </Card>
+</CardGrid>
+
+## Próximos passos
+
+- [Instalação](/pt-br/installation/): como instalar o pacote ou executar com `npx`.
+- [Início rápido](/pt-br/quick-start/): como executar a primeira auditoria e salvar um relatório.
+- [Comandos](/pt-br/reference/commands/): lista de todos os comandos e aliases.

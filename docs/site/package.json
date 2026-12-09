@@ -1,0 +1,29 @@
+{
+  "name": "searchunit-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.2",
+    "@fontsource-variable/fira-code": "^5.3.1",
+    "@fontsource-variable/noto-sans": "^5.3.1",
+    "@fontsource-variable/nunito": "^5.3.1",
+    "astro": "^7.4.14",
+    "sharp": "^0.35.6",
+    "starlight-page-actions": "^0.7.1",
+    "starlight-versions": "^0.10.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

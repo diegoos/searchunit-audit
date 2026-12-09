@@ -1,0 +1,44 @@
+---
+title: About
+description: What SearchUnit CLI audits, how it reads a page, and where to go next.
+slug: 0.0.1/about
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import ProductIcon from '../../../components/ProductIcon.astro';
+
+SearchUnit CLI audits one web page for SEO and GEO readiness from the command line. It fetches the
+page, reads the static HTML, and prints scores and findings. The scores do not depend on page
+JavaScript, and you need no account.
+
+<CardGrid>
+  <Card title="One page per run">
+    <ProductIcon name="site-audit" />
+
+    The target is one public URL or a dev server on localhost. Every run audits that page. See [Commands](/0.0.1/reference/commands/).
+  </Card>
+
+  <Card title="Static HTML">
+    <ProductIcon name="geo-scanner" />
+
+    The scores come from the HTML that the server sends. AI crawlers read the same HTML. See [How it works](/0.0.1/guides/how-it-works/).
+  </Card>
+
+  <Card title="Optional field data">
+    <ProductIcon name="core-web-vitals" />
+
+    CrUX adds field data to `audit`, `geo-check`, and `seo-check` when a key is set. See [Chrome UX Report](/0.0.1/guides/chrome-ux-report/). Search Console is the separate `gsc` command. See [Search Console](/0.0.1/guides/search-console/).
+  </Card>
+
+  <Card title="Reports">
+    <ProductIcon name="reports" />
+
+    Print a table, Markdown, HTML, or JSON. Save it with `-o`. See [Options](/0.0.1/reference/options/).
+  </Card>
+</CardGrid>
+
+## Next steps
+
+* [Installation](/0.0.1/installation/): install the package or run it with `npx`.
+* [Quick start](/0.0.1/quick-start/): run your first audit and save a report.
+* [Commands](/0.0.1/reference/commands/): every command and alias.

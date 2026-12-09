@@ -1,0 +1,40 @@
+---
+title: Instalação
+description: Instale a CLI do SearchUnit pelo npm, ou execute-a com npx. Requer
+  Node.js 20 ou mais recente.
+sidebar:
+  order: 1
+slug: pt-br/0.0.1/installation
+---
+
+import PackageManagers from '../../../../components/PackageManagers.astro';
+
+A CLI do SearchUnit roda no Node.js 20 ou mais recente. Você pode instalar o pacote globalmente:
+
+<PackageManagers npm={'npm install -g @searchunit/cli\nsearchunit --help'} pnpm={'pnpm add -g @searchunit/cli\nsearchunit --help'} yarn={'yarn global add @searchunit/cli\nsearchunit --help'} bun={'bun add -g @searchunit/cli\nsearchunit --help'} />
+
+Ou executar sem instalar nada:
+
+<PackageManagers npm="npx @searchunit/cli --help" pnpm="pnpm dlx @searchunit/cli --help" yarn="yarn dlx @searchunit/cli --help" bun="bunx @searchunit/cli --help" />
+
+## Ferramentas opcionais
+
+Chrome e Lighthouse não são dependências do npm: a CLI procura os dois na sua máquina e só os usa no
+`audit` com `--agent`, `--format json` ou um caminho `-o` terminado em `.json`. Se eles não
+estiverem instalados, a auditoria roda do mesmo jeito e as pontuações não mudam.
+
+| Ferramenta             | O que adiciona                                                                              | Quando está ausente                                                                                                          |
+| ---------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Google Chrome          | Renderiza a página após o JavaScript (`discovery.renderedPage`) e compara com o HTML bruto. | A renderização fica `skipped` com o motivo `chrome-missing`. Defina `CHROME_PATH` se o Chrome não estiver no caminho padrão. |
+| `lighthouse` no `PATH` | Métricas de laboratório e auditorias com falha em `lighthouse`.                             | `lighthouse.reason` é `binary-missing`, e `audit` imprime uma linha `note:` no stderr.                                       |
+
+<PackageManagers npm="npm install -g lighthouse" pnpm="pnpm add -g lighthouse" yarn="yarn global add lighthouse" bun="bun add -g lighthouse" />
+
+```bash
+export CHROME_PATH=/usr/bin/chromium
+```
+
+A CLI nunca executa `npx` por conta própria nem instala essas ferramentas.
+
+Como os rastreadores de IA leem o HTML bruto, as verificações GEO não precisam do Chrome. A
+renderização faz diferença para os buscadores que executam JavaScript antes de indexar a página.

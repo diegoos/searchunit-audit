@@ -1,0 +1,41 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# package-json
+package-json.lock
+
+# Diagnostic reports (https://nodejs.org/api/report.html)
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Dependency directories
+node_modules/
+
+# Output of 'npm pack'
+*.tgz
+dist/
+
+# dotenv environment variables file
+.env*
+!.env.example
+.searchunit.yaml
+
+# Other files
+.DS_Store
+.idea/
+.tmp/
+_/
+tmp/
+eval-audit/
+docs/code-review/
+docs/searchunit-audit/
+docs/site/node_modules/
+docs/site/dist/
+docs/site/.astro/

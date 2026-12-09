@@ -1,0 +1,42 @@
+---
+// Starlight's Search override. starlight-versions skips its own Search override once this one is set,
+// so this file renders its VersionSearch to keep the version-scoped index and the outdated notice.
+// The script adds what that markup lacks: a name for the input, the result count announced politely,
+// and a hidden shortcut hint on the button.
+import VersionSearch from 'starlight-versions/components/VersionSearch.astro';
+---
+
+<VersionSearch />
+
+<script>
+  const siteSearch = document.querySelector('site-search');
+  const openButton = siteSearch?.querySelector('button[data-open-modal]');
+  const dialog = siteSearch?.querySelector('dialog');
+
+  if (siteSearch && openButton && dialog) {
+    const label = openButton.getAttribute('aria-label') ?? '';
+
+    // The name comes from the visible text ("Search" and the ⌘ K hint), not a separate aria-label. Lighthouse and
+    // axe 4.13 flag an aria-label that does not match the visible text (WCAG 2.5.3). The label stays readable on phones through CSS.
+    openButton.removeAttribute('aria-label');
+    openButton.querySelector('span')?.removeAttribute('aria-hidden');
+
+    // Pagefind builds its result-count paragraph only after a search, so a live region there does not
+    // announce reliably. This region stays in the dialog (inert content is not announced) and mirrors the count.
+    const status = document.createElement('p');
+    status.className = 'sr-only';
+    status.setAttribute('role', 'status');
+    dialog.append(status);
+
+    const sync = () => {
+      const input = siteSearch.querySelector('input');
+      if (input && input.getAttribute('aria-label') !== label) input.setAttribute('aria-label', label);
+
+      const count = siteSearch.querySelector('.pagefind-ui__message')?.textContent?.trim() ?? '';
+      if (status.textContent !== count) status.textContent = count;
+    };
+
+    new MutationObserver(sync).observe(siteSearch, { childList: true, subtree: true, characterData: true });
+    sync();
+  }
+</script>

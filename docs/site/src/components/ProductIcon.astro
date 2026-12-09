@@ -1,0 +1,41 @@
+---
+import coreWebVitals from '../assets/icons/core-web-vitals.svg?raw';
+import geoScanner from '../assets/icons/geo-scanner.svg?raw';
+import reports from '../assets/icons/reports.svg?raw';
+import schemaValidator from '../assets/icons/schema-validator.svg?raw';
+import siteAudit from '../assets/icons/site-audit.svg?raw';
+
+const icons = {
+  'core-web-vitals': coreWebVitals,
+  'geo-scanner': geoScanner,
+  reports,
+  'schema-validator': schemaValidator,
+  'site-audit': siteAudit,
+} as const;
+
+interface Props {
+  name: keyof typeof icons;
+}
+
+const { name } = Astro.props;
+---
+
+<span class="product-icon" aria-hidden="true" set:html={icons[name]} />
+
+<style>
+  .product-icon {
+    display: inline-flex;
+    box-sizing: border-box;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0.5rem;
+    border-radius: 0.75rem;
+    background-color: var(--sl-color-accent-low);
+    color: var(--sl-color-text-accent);
+  }
+
+  .product-icon :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+</style>

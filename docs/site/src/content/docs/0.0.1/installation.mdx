@@ -1,0 +1,42 @@
+---
+title: Installation
+description: Install the SearchUnit CLI from npm, or run it with npx. Requires
+  Node.js 20 or newer.
+sidebar:
+  order: 1
+slug: 0.0.1/installation
+---
+
+import PackageManagers from '../../../components/PackageManagers.astro';
+
+SearchUnit CLI runs on Node.js 20 or newer.
+
+Install the package globally:
+
+<PackageManagers npm={'npm install -g @searchunit/cli\nsearchunit --help'} pnpm={'pnpm add -g @searchunit/cli\nsearchunit --help'} yarn={'yarn global add @searchunit/cli\nsearchunit --help'} bun={'bun add -g @searchunit/cli\nsearchunit --help'} />
+
+Or run it without installing:
+
+<PackageManagers npm="npx @searchunit/cli --help" pnpm="pnpm dlx @searchunit/cli --help" yarn="yarn dlx @searchunit/cli --help" bun="bunx @searchunit/cli --help" />
+
+## Optional tools
+
+Chrome and Lighthouse are not npm dependencies. The CLI looks for them on your machine. It uses them
+only for `audit` with `--agent`, `--format json`, or a `.json` `-o` path. Without them the audit
+still runs, and the scores do not change.
+
+| Tool                   | What it adds                                                                                    | When it is missing                                                                                            |
+| ---------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Google Chrome          | Renders the page after JavaScript (`discovery.renderedPage`) and compares it with the raw HTML. | The render is `skipped` with reason `chrome-missing`. Set `CHROME_PATH` if Chrome is not in the default path. |
+| `lighthouse` on `PATH` | Lab metrics and failed audits in `lighthouse`.                                                  | `lighthouse.reason` is `binary-missing`, and `audit` prints a `note:` line on stderr.                         |
+
+<PackageManagers npm="npm install -g lighthouse" pnpm="pnpm add -g lighthouse" yarn="yarn global add lighthouse" bun="bun add -g lighthouse" />
+
+```bash
+export CHROME_PATH=/usr/bin/chromium
+```
+
+The CLI never runs `npx` on its own, and it never installs these tools.
+
+AI crawlers read the raw HTML, so the GEO checks do not need Chrome. The render matters for search
+engines that run JavaScript before they index a page.

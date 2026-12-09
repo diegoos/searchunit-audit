@@ -1,0 +1,46 @@
+---
+import Sidebar from '@astrojs/starlight/components/Sidebar.astro';
+import VersionSelect from 'starlight-versions/components/VersionSelect.astro';
+
+// starlight-versions moves its VersionSelect out of the header; it renders here, above the menu.
+---
+
+<div class="sidebar-version">
+  <VersionSelect />
+</div>
+<Sidebar />
+
+<script>
+  const root = document.documentElement;
+  const sidebar = document.querySelector('#starlight__sidebar');
+  const menuButton = document.querySelector('button[popovertarget="starlight__sidebar"]');
+
+  // Runs once per document. The probe id keeps a second run from adding another probe, observer, or listener.
+  if (!document.getElementById('compact-toc-probe')) {
+    // Media queries measure rem from the browser default, so a larger root font size does not move the 72rem
+    // TOC breakpoint. Mark the page when the viewport is narrower than that breakpoint at the current root size.
+    // The probe is 72rem wide at the current root size. It resizes when the root font size changes, and the root
+    // element resizes when the viewport changes, so one observer watches both.
+    const probe = document.createElement('div');
+    probe.id = 'compact-toc-probe';
+    probe.setAttribute('aria-hidden', 'true');
+    probe.style.cssText =
+      'position: fixed; top: 0; left: 0; width: 72rem; height: 0; visibility: hidden; pointer-events: none;';
+    document.body.append(probe);
+
+    const syncCompactToc = () => {
+      root.toggleAttribute('data-compact-toc', innerWidth < probe.getBoundingClientRect().width);
+    };
+    const observer = new ResizeObserver(syncCompactToc);
+    observer.observe(probe);
+    observer.observe(root);
+
+    // Starlight's menu button uses the popover API without aria-expanded. Mirror the sidebar popover state onto it.
+    if (sidebar && menuButton) {
+      menuButton.setAttribute('aria-expanded', 'false');
+      sidebar.addEventListener('toggle', (event) => {
+        menuButton.setAttribute('aria-expanded', String((event as ToggleEvent).newState === 'open'));
+      });
+    }
+  }
+</script>

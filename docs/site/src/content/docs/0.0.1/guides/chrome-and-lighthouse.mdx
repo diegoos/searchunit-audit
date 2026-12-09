@@ -1,0 +1,55 @@
+---
+title: Chrome and Lighthouse
+description: How the optional Chrome render and the Lighthouse lab run during
+  audit, and what happens when they are missing.
+sidebar:
+  order: 4
+slug: 0.0.1/guides/chrome-and-lighthouse
+---
+
+import PackageManagers from '../../../../components/PackageManagers.astro';
+
+`audit` runs the Chrome render and the Lighthouse lab only when you ask for a machine-readable
+report. That means `--agent`, `--format json`, or a `.json` path with `-o`. A `.md` path does not
+start Chrome.
+
+```bash
+searchunit audit https://example.com --agent
+searchunit audit https://example.com -o ./reports/audit.json
+```
+
+## Chrome render
+
+The CLI renders the page in headless Chrome and stores the result in `discovery.renderedPage`.
+Chrome comes from `CHROME_PATH`, or from the default install path.
+
+Chrome dials only the address that the CLI pinned, through a loopback proxy. An IP literal on
+another hop is refused.
+
+Finding `discovery:render` compares the raw HTML with the render:
+
+* A `noindex` on one side only fails. A canonical that differs between the raw HTML and the render
+  fails. A canonical that appears only in the render warns.
+* A changed title, H1, or meta description warns. A schema type that appears only in the render
+  warns. A raw word count under half the rendered count warns. Internal links that appear only in
+  the render warn when they are more than 20% of the rendered internal links.
+
+## Lighthouse lab
+
+The CLI runs the `lighthouse` binary from `PATH`. It reads the failed audits in the `performance`,
+`seo`, and `best-practices` categories. The CLI retries once after a crash.
+
+The lab result stays in `lighthouse`. It does not change the scores or the exit code.
+
+<PackageManagers npm="npm install -g lighthouse" pnpm="pnpm add -g lighthouse" yarn="yarn global add lighthouse" bun="bun add -g lighthouse" />
+
+The CLI never runs `npx` on its own.
+
+## When a tool is missing
+
+A missing Chrome sets `discovery.renderedPage.status` to `skipped` with reason `chrome-missing`. A
+missing `lighthouse` binary sets `lighthouse.status` to `skipped` with reason `binary-missing`. Each
+sets an `install` hint in the payload. Unless you pass `--silent` or a machine format, `audit`
+prints a `note:` line on stderr.
+
+A lab error (`timeout` or `error`) does not fail the audit.

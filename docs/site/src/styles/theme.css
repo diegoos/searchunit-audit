@@ -1,0 +1,180 @@
+/*
+ * SearchUnit tokens: one tonal palette, dark by default and light on data-theme='light'.
+ * The --su-* palette holds the values, and the Starlight --sl-* vars map to them below.
+ * Starlight: :root is dark, :root[data-theme='light'] is light. Component rules live in components.css.
+ */
+
+:root {
+  /* Palette, dark. */
+  --su-canvas: #1c1d20;
+  --su-nav: #212225;
+  --su-surface-low: #25272b;
+  --su-surface-mid: #2c2e32;
+  --su-surface-high: #34363a;
+  --su-surface-top: #3d3f43;
+  --su-code: #17181a;
+  --su-text-primary: #e5e2e1;
+  --su-text-secondary: #bfc0c2;
+  --su-text-disabled: #8c919d;
+  --su-outline: #858585;
+  --su-divider: #333333;
+  --su-code-border: #333333;
+  --su-scrollbar-thumb: #747474;
+  --su-scrollbar-thumb-hover: #858585;
+  --su-accent: #aac7ff;
+  --su-primary: #1b64be;
+  --su-on-primary: #ffffff;
+  --su-success: #4edea3;
+  --su-success-bg: #00a572;
+  --su-warning: #f59e0b;
+  --su-warning-text: #f59e0b;
+  --su-error: #ffb4ab;
+  --su-error-bg: #93000a;
+
+  /* Tints for the accent and the asides: a low share of the hue over the canvas. */
+  --su-accent-tint: color-mix(in oklab, var(--su-primary) 22%, var(--su-canvas));
+  --su-note-fill: color-mix(in oklab, var(--su-primary) 16%, var(--su-canvas));
+  --su-tip-fill: color-mix(in oklab, var(--su-success-bg) 16%, var(--su-canvas));
+  --su-caution-fill: color-mix(in oklab, var(--su-warning) 14%, var(--su-canvas));
+  --su-danger-fill: color-mix(in oklab, var(--su-error-bg) 40%, var(--su-canvas));
+
+  /* Sidebar active text: the accent. It passes 7:1 on the surface-high pill. */
+  --su-nav-active: var(--su-accent);
+}
+
+:root[data-theme='light'] {
+  /* Palette, light. */
+  --su-canvas: #ffffff;
+  --su-nav: #f4f4f5;
+  --su-surface-low: #ededee;
+  --su-surface-mid: #e9e9eb;
+  --su-surface-high: #e2e2e4;
+  --su-surface-top: #d8d8dc;
+  --su-code: #ffffff;
+  --su-text-primary: #242424;
+  --su-text-secondary: #55565b;
+  --su-text-disabled: #727783;
+  --su-outline: #7a7a7a;
+  --su-divider: #e0e0e2;
+  --su-code-border: #7a7a7a;
+  --su-scrollbar-thumb: #858585;
+  --su-scrollbar-thumb-hover: #757575;
+  --su-accent: #004c9a;
+  --su-primary: #1b64be;
+  --su-on-primary: #ffffff;
+  --su-success: #006e2d;
+  --su-success-bg: #7cf994;
+  --su-warning: #d97706;
+  --su-warning-text: #b45309;
+  --su-error: #ba1a1a;
+  --su-error-bg: #ffdad6;
+
+  --su-accent-tint: color-mix(in oklab, var(--su-primary) 12%, var(--su-canvas));
+  --su-note-fill: color-mix(in oklab, var(--su-primary) 10%, var(--su-canvas));
+  --su-tip-fill: color-mix(in oklab, var(--su-success-bg) 16%, var(--su-canvas));
+  --su-caution-fill: color-mix(in oklab, var(--su-warning) 7%, var(--su-canvas));
+  --su-danger-fill: color-mix(in oklab, var(--su-error-bg) 50%, var(--su-canvas));
+
+  /* Sidebar active text: the accent mixed 20% toward text-primary. The raw accent is 6.5:1 on the surface-high pill (adjusted to 7.4:1). */
+  --su-nav-active: color-mix(in oklab, var(--su-accent) 80%, var(--su-text-primary));
+}
+
+:root {
+  /* Starlight vars: surfaces, text, accent, and hairlines. Gray-6 is the highlight step, gray-7 the panel step. */
+  --sl-color-black: var(--su-canvas);
+  --sl-color-white: var(--su-text-primary);
+  --sl-color-gray-1: var(--su-text-primary);
+  --sl-color-gray-2: var(--su-text-primary);
+  --sl-color-gray-3: var(--su-text-secondary);
+  --sl-color-gray-4: var(--su-outline);
+  --sl-color-gray-5: var(--su-divider);
+  --sl-color-gray-6: var(--su-surface-high);
+  --sl-color-gray-7: var(--su-surface-low);
+  --sl-color-text: var(--su-text-primary);
+  --sl-color-text-invert: var(--su-on-primary);
+
+  /* Accent: the fill (--su-primary) carries white text only. Links, focus rings, and active markers use the accent text tone. */
+  --sl-color-accent-low: var(--su-accent-tint);
+  --sl-color-accent: var(--su-primary);
+  --sl-color-accent-high: var(--su-accent);
+  --sl-color-text-accent: var(--su-accent);
+  --sl-color-bg-accent: var(--su-primary);
+  --sl-color-bg-inline-code: var(--su-surface-mid);
+
+  --sl-color-bg-nav: var(--su-nav);
+  --sl-color-bg-sidebar: var(--su-nav);
+  --sl-color-hairline: var(--su-divider);
+  --sl-color-hairline-light: var(--su-divider);
+  --sl-color-hairline-shade: var(--su-divider);
+
+  /* Callouts: note = accent, tip = success, caution = warning, danger = error. */
+  --su-note: var(--su-accent);
+  --su-note-text: var(--su-accent);
+  --su-tip: var(--su-success);
+  --su-tip-text: var(--su-success);
+  --su-caution: var(--su-warning);
+  --su-caution-text: var(--su-warning-text);
+  --su-danger: var(--su-error);
+  --su-danger-text: var(--su-error);
+
+  /* Radius scale from DESIGN.md: sm 6, md 8, lg 12, xl 16. */
+  --su-radius-sm: 0.375rem;
+  --su-radius-md: 0.5rem;
+  --su-radius-lg: 0.75rem;
+  --su-radius-xl: 1rem;
+
+  --sl-font: 'Noto Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sl-font-mono: 'Fira Code Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sl-line-height: 1.7;
+  --sl-line-height-headings: 1.2;
+  /* Gap between content blocks: 24px, the DESIGN.md lg step. Starlight reads this for every block. */
+  --sl-content-gap-y: 1.5rem;
+
+  /* Type scale from DESIGN.md: headline-lg 28, headline-md 22, headline-sm 18. */
+  --sl-text-h1: 2.25rem;
+  --sl-text-h2: 1.75rem;
+  --sl-text-h3: 1.375rem;
+  --sl-text-h4: 1.125rem;
+
+  --sl-nav-height: 3.5rem;
+  --sl-sidebar-width: 15rem;
+  --sl-content-width: 48rem;
+
+  /* Header row, sidebar, content, and TOC share this width on wide screens; centered. rem keeps the 1310px default and scales with text. */
+  --su-page-max: 81.875rem;
+  /* Gap between the content and each sidebar on wide screens (40px at the default root size). */
+  --su-content-gap: 2.5rem;
+}
+
+:is(h1, h2, h3, h4, .site-title) {
+  font-family: 'Nunito Variable', var(--sl-font), sans-serif;
+  font-weight: 600;
+}
+
+:is(h1, h2, h3, h4) {
+  color: var(--su-text-primary);
+}
+
+:is(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+h1 {
+  letter-spacing: -0.02em;
+}
+
+h2,
+h3 {
+  letter-spacing: -0.01em;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+/* Crisper text on macOS; no effect on other platforms. */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

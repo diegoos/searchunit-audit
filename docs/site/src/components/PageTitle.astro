@@ -1,0 +1,47 @@
+---
+// Starlight Page Actions and starlight-versions both override PageTitle, and only one override can win.
+// This file renders the page-actions title (Starlight title plus the action row) and then the version notice.
+import PageTitleWithActions from 'starlight-page-actions/overrides/PageTitle.astro';
+import VersionNotice from 'starlight-versions/components/VersionNotice.astro';
+---
+
+<div class="page-title-row">
+  <PageTitleWithActions />
+</div>
+<VersionNotice />
+
+<style>
+  /* Title, then one action row, then a hairline under the whole block (content width). */
+  .page-title-row {
+    margin-top: 1rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--sl-color-hairline);
+  }
+
+  .page-title-row > :global(h1) {
+    margin-top: 0;
+  }
+</style>
+<script>
+  // The plugin opens its menus on click only. Add Escape (returns focus to the toggle), close on focus leaving the menu,
+  // and expose the open state on the toggle.
+  for (const dropdown of document.querySelectorAll<HTMLElement>('.page-title-row .dropdown')) {
+    const toggle = dropdown.querySelector<HTMLButtonElement>('#dropdown-toggle');
+    const menu = dropdown.querySelector<HTMLElement>('#dropdown-menu');
+    if (!toggle || !menu) continue;
+
+    const sync = () => toggle.setAttribute('aria-expanded', String(menu.classList.contains('show')));
+    new MutationObserver(sync).observe(menu, { attributes: true, attributeFilter: ['class'] });
+    sync();
+
+    dropdown.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !menu.classList.contains('show')) return;
+      menu.classList.remove('show');
+      toggle.focus();
+    });
+
+    dropdown.addEventListener('focusout', (event) => {
+      if (!dropdown.contains(event.relatedTarget as Node | null)) menu.classList.remove('show');
+    });
+  }
+</script>

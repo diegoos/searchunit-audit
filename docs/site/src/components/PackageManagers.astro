@@ -1,0 +1,31 @@
+---
+import { Code, TabItem, Tabs } from '@astrojs/starlight/components';
+
+interface Props {
+  npm: string;
+  pnpm: string;
+  yarn: string;
+  bun: string;
+}
+
+const managers = (['npm', 'pnpm', 'yarn', 'bun'] as const).map((name) => [name, Astro.props[name]]);
+---
+
+<Tabs syncKey='package-manager'>
+  {
+    managers.map(([label, code]) => (
+      <TabItem label={label}>
+        <Code code={code} lang='bash' />
+      </TabItem>
+    ))
+  }
+</Tabs>
+
+<script>
+  // Starlight's tabs link each tab to its panel with href but omit aria-controls.
+  for (const tab of document.querySelectorAll<HTMLAnchorElement>(
+    'starlight-tabs [role="tab"][href^="#"]'
+  )) {
+    tab.setAttribute('aria-controls', tab.getAttribute('href')!.slice(1));
+  }
+</script>
