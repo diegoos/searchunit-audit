@@ -12,6 +12,7 @@ import {
 } from './brand-authority.mjs';
 import { loadLabels, primaryTag } from './labels.mjs';
 import { pageKey } from './page-key.mjs';
+import { matchBrandPart } from './parse-audit-md.mjs';
 
 // Renders `$RUN/audit-report.md` deterministically from `$WORK` artifacts + `$WORK/editorial.json`.
 // Leaves `## Technical Appendix` out so Step 8 (`fill-audit-html.mjs`) appends it once.
@@ -87,28 +88,20 @@ function formatCutsLine(cli, labels) {
   return `${labels.fields.cuts}: ${parts.join('. ')}.`;
 }
 
-function escapeRe(value) {
-  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
 function parseBrandLine(brandValue, labels) {
   if (!brandValue || /^not measured/i.test(brandValue.trim())) return null;
 
-  const naLocal = labels?.values?.notAvailable;
-  const naRegex = naLocal && naLocal !== 'n/a' ? `n/a|${escapeRe(naLocal)}` : 'n/a';
+  const naLocal = labels?.values?.notAvailable?.trim().toLowerCase();
+  const naTokens = naLocal && naLocal !== 'n/a' ? ['n/a', naLocal] : ['n/a'];
   const parts = {};
 
   for (const [name] of BRAND_PARTS) {
     const localLabel = labels?.brandParts?.[name];
-    const nameGroup =
-      localLabel && localLabel !== name
-        ? `(?:${escapeRe(name)}|${escapeRe(localLabel)})`
-        : escapeRe(name);
-    const match = brandValue.match(new RegExp(`${nameGroup}\\s+(\\d+|${naRegex})`, 'iu'));
+    const parsed = matchBrandPart(brandValue, [name, localLabel], naTokens);
 
-    if (!match) return null;
+    if (parsed === undefined) return null;
 
-    parts[name] = /^\d+$/.test(match[1]) ? Number(match[1]) : null;
+    parts[name] = parsed;
   }
 
   return parts;
@@ -757,12 +750,15 @@ const EVIDENCE_LIMIT_PREFIXES = {
 function stripEvidencePrefix(note, slug, localLabel) {
   const prefixes = [localLabel, ...(EVIDENCE_LIMIT_PREFIXES[slug] ?? [])].filter(Boolean);
   let out = String(note ?? '').trim();
+  const lowerOut = out.toLowerCase();
 
   for (const prefix of prefixes) {
-    const re = new RegExp(`^${escapeRe(prefix)}\\s*:\\s*`, 'iu');
+    if (!lowerOut.startsWith(prefix.toLowerCase())) continue;
 
-    if (re.test(out)) {
-      out = out.replace(re, '').trim();
+    const rest = out.slice(prefix.length).match(/^\s*:\s*(.*)$/s);
+
+    if (rest) {
+      out = rest[1].trim();
       break;
     }
   }

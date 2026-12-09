@@ -231,24 +231,52 @@ function readJson(path) {
   return JSON.parse(readFileSync(path, 'utf8'));
 }
 
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function ownProp(obj, key) {
+  if (obj == null || typeof obj !== 'object' || UNSAFE_KEYS.has(key) || !Object.hasOwn(obj, key)) {
+    return undefined;
+  }
+
+  return Object.getOwnPropertyDescriptor(obj, key)?.value;
+}
+
+function setOwnProp(obj, key, value) {
+  Object.defineProperty(obj, key, {
+    value,
+    enumerable: true,
+    writable: true,
+    configurable: true,
+  });
+}
+
 // Copies the value at each dotted path of `source` into a new object, with the same nesting.
 export function pick(source, paths) {
   const out = {};
 
   for (const path of paths) {
     const keys = path.split('.');
+
+    if (keys.some((key) => UNSAFE_KEYS.has(key))) continue;
+
     let value = source;
 
-    for (const key of keys) value = value?.[key];
+    for (const key of keys) value = ownProp(value, key);
     if (value === undefined) continue;
 
     let target = out;
 
     for (const key of keys.slice(0, -1)) {
-      if (target[key] == null || typeof target[key] !== 'object') target[key] = {};
-      target = target[key];
+      const existing = ownProp(target, key);
+
+      if (existing == null || typeof existing !== 'object') {
+        setOwnProp(target, key, {});
+      }
+
+      target = ownProp(target, key);
     }
-    target[keys.at(-1)] = structuredClone(value);
+
+    setOwnProp(target, keys.at(-1), structuredClone(value));
   }
 
   return out;

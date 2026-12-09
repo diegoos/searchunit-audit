@@ -21,7 +21,7 @@ import {
 import { brandAuthorityScore, overallWithBrand } from './brand-authority.mjs';
 import { checkLabels, enumLabel, enumToken, primaryTag } from './labels.mjs';
 import { pageKey } from './page-key.mjs';
-import { stripTechnicalAppendix } from './parse-audit-md.mjs';
+import { parsePriorityLine, stripTechnicalAppendix } from './parse-audit-md.mjs';
 import { foreignSentences } from './language-check.mjs';
 import {
   changedChecks,
@@ -157,7 +157,6 @@ const ATTRIBUTED_FIELD =
 const VALUE_CLAIM =
   /`([A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*|\[\d*\])*)`([^`\n]{0,20})`(null|true|false|-?\d+(?:\.\d+)?)`/gu;
 
-const esc = (text) => String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const wordCount = (text) =>
   String(text ?? '')
     .split(/\s+/)
@@ -169,14 +168,55 @@ const dropPeriod = (text) =>
     .trim();
 // True when two label texts are equal, case and trailing period aside.
 const sameLabel = (a, b) => dropPeriod(a).toLowerCase() === dropPeriod(b).toLowerCase();
-const hasWord = (text, word) =>
-  new RegExp(`(?<![\\p{L}\\p{N}_-])${esc(word)}(?![\\p{L}\\p{N}_-])`, 'iu').test(
-    String(text ?? ''),
-  );
-const numberCount = (text, value) =>
-  (String(text ?? '').match(new RegExp(`(?<![\\d.])${esc(value)}(?![\\d])`, 'g')) ?? []).length;
-const byLength = (a, b) => b.length - a.length;
-const alternation = (labels) => [...labels].sort(byLength).map(esc).join('|');
+
+const BEFORE_WORD = /[\p{L}\p{N}_-]$/u;
+const AFTER_WORD = /^[\p{L}\p{N}_-]/u;
+
+function hasWord(text, word) {
+  const haystack = String(text ?? '').toLowerCase();
+  const needle = String(word ?? '').toLowerCase();
+
+  if (!needle) return false;
+
+  let pos = haystack.indexOf(needle);
+
+  while (pos !== -1) {
+    if (
+      !BEFORE_WORD.test(haystack.slice(0, pos)) &&
+      !AFTER_WORD.test(haystack.slice(pos + needle.length))
+    ) {
+      return true;
+    }
+
+    pos = haystack.indexOf(needle, pos + 1);
+  }
+
+  return false;
+}
+
+function numberCount(text, value) {
+  const haystack = String(text ?? '');
+  const needle = String(value ?? '');
+
+  if (!needle) return 0;
+
+  let count = 0;
+  let pos = haystack.indexOf(needle);
+
+  while (pos !== -1) {
+    const before = haystack[pos - 1] ?? '';
+    const after = haystack[pos + needle.length] ?? '';
+
+    if (!/[\d.]/.test(before) && !/\d/.test(after)) {
+      count += 1;
+      pos = haystack.indexOf(needle, pos + needle.length);
+    } else {
+      pos = haystack.indexOf(needle, pos + 1);
+    }
+  }
+
+  return count;
+}
 
 function argValue(name) {
   const index = args.indexOf(name);
@@ -295,16 +335,51 @@ function parseReport(md, L) {
 const sectionLines = (report, key) => report.sections.get(key) ?? [];
 const trimmedLines = (lines) => lines.map((line) => line.trim()).filter(Boolean);
 
+const VERIFY_CHECK_LINE =
+  /^(?:(audit|seo-check [a-z][a-z0-9-]*|gsc(?: [a-z-]+)?):\s+)?`([^`]+)`\s+(.+)$/u;
+
+function parseVerifyCheck(line, L) {
+  const m = String(line ?? '').match(VERIFY_CHECK_LINE);
+
+  if (!m) return null;
+
+  const [, scope, target, afterField] = m;
+  const ops = [L.verify.is, L.verify.contains].sort((a, b) => b.length - a.length);
+
+  for (const opLabel of ops) {
+    if (!afterField.startsWith(`${opLabel} \``)) continue;
+
+    const rest = afterField.slice(opLabel.length + 2);
+    const endTick = rest.indexOf('`');
+
+    if (endTick === -1) continue;
+
+    const expected = rest.slice(0, endTick);
+    const tail = rest.slice(endTick + 1);
+
+    if (!tail.startsWith('.')) continue;
+
+    return { command: scope, target, opLabel, expected, tail: tail.slice(1) };
+  }
+
+  return null;
+}
+
 // The Verify grammar of the run language.
 function verifyPatterns(L) {
-  const ops = alternation([L.verify.is, L.verify.contains]);
+  const manualPrefix = `${L.verify.manual}:`;
 
   return {
-    check: new RegExp(
-      `^(?:(audit|seo-check [a-z][a-z0-9-]*|gsc(?: [a-z-]+)?):\\s+)?\`([^\`]+)\` (${ops}) \`([^\`]+)\`\\.(.*)$`,
-      'u',
-    ),
-    manual: new RegExp(`^${esc(L.verify.manual)}:\\s*\\S+(?:\\s+\\S+){2,}`, 'u'),
+    parseCheck: (line) => parseVerifyCheck(line, L),
+    isCheck: (line) => parseVerifyCheck(line, L) !== null,
+    isManual(line) {
+      const text = String(line ?? '');
+
+      return (
+        text.startsWith(manualPrefix) &&
+        /^\s*\S+(?:\s+\S+){2,}/u.test(text.slice(manualPrefix.length))
+      );
+    },
     template: `"\`<finding id or payload field>\` ${L.verify.is} \`<expected>\`." or "${L.verify.manual}: <what to check>."`,
   };
 }
@@ -361,13 +436,15 @@ function checkStructure(report, { L, cli }, problems) {
 // Readiness line order is overview / geo / seo, with the band labels of kindScores in that order.
 function checkReadiness(report, { L, cli }, problems) {
   const f = L.fields;
-  const line = report.preamble.find((text) => text.startsWith(`${f.cliReadiness}:`)) ?? '';
-  const found = line.match(
-    new RegExp(
-      `^${esc(f.cliReadiness)}:\\s*(\\d+)\\s*/\\s*(\\d+)\\s*/\\s*(\\d+)\\s*\\(([^()/]+?)\\s*/\\s*([^()/]+?)\\s*/\\s*([^()/]+?)\\)\\.`,
-      'u',
-    ),
-  );
+  const prefix = `${f.cliReadiness}:`;
+  const line = report.preamble.find((text) => text.startsWith(prefix)) ?? '';
+  const found = line.startsWith(prefix)
+    ? line
+        .slice(prefix.length)
+        .match(
+          /^\s*(\d+)\s*\/\s*(\d+)\s*\/\s*(\d+)\s*\(([^()/]+?)\s*\/\s*([^()/]+?)\s*\/\s*([^()/]+?)\)\./u,
+        )
+    : null;
 
   if (found == null) {
     problems.push(`missing ${f.cliReadiness} line (numbers, then band labels in parentheses)`);
@@ -436,28 +513,74 @@ function checkExpectedBand(report, { L, cli }, problems) {
   }
 }
 
-function brandPattern(L) {
-  const f = L.fields;
+function parseBrandPartsText(partsText, L) {
   const p = L.brandParts;
-  const na = `${esc(L.values.notAvailable)}|n\\/a`;
-  const part = (label) => `${esc(label)} (\\d+|${na})`;
+  const partEntries = [
+    ['presence', p.presence],
+    ['sameAs', p.sameAs],
+    ['reviews', p.reviews],
+    ['mentions', p.mentions],
+  ];
+  const segments = partsText.split(', ');
 
-  return new RegExp(
-    `^${esc(f.brandAuthority)}:\\s*(?:(${esc(L.values.notMeasured)})\\.|(\\d+) \\(${part(p.presence)}, ${part(p.sameAs)}, ${part(p.reviews)}, ${part(p.mentions)}\\)\\. ${esc(f.overallWithBrand)}: (\\d+)\\.)\\s*$`,
-    'u',
-  );
+  if (segments.length !== partEntries.length) return null;
+
+  const parts = {};
+
+  for (let i = 0; i < partEntries.length; i += 1) {
+    const [key, label] = partEntries[i];
+    const partPrefix = `${label} `;
+
+    if (!segments[i].startsWith(partPrefix)) return null;
+
+    const val = segments[i].slice(partPrefix.length);
+
+    if (/^\d+$/.test(val)) {
+      parts[key] = Number(val);
+    } else if (val === 'n/a' || val === L.values.notAvailable) {
+      parts[key] = null;
+    } else {
+      return null;
+    }
+  }
+
+  return parts;
 }
 
-const brandPart = (value) => (/^\d+$/.test(value) ? Number(value) : null);
+function parseBrandSummaryLine(line, L) {
+  const f = L.fields;
+  const prefix = `${f.brandAuthority}:`;
+
+  if (typeof line !== 'string' || !line.startsWith(prefix)) return null;
+
+  const rest = line.slice(prefix.length).trim();
+
+  if (rest === `${L.values.notMeasured}.`) return { measured: false };
+
+  const m = rest.match(/^(\d+) \(([^)]+)\)\. (.+)$/u);
+
+  if (!m) return null;
+
+  const [, score, partsText, tail] = m;
+  const overallPrefix = `${f.overallWithBrand}: `;
+
+  if (!tail.startsWith(overallPrefix)) return null;
+
+  const overallMatch = tail.slice(overallPrefix.length).match(/^(\d+)\.$/);
+  const parts = overallMatch ? parseBrandPartsText(partsText, L) : null;
+
+  if (!parts) return null;
+
+  return { measured: true, score, parts, overall: overallMatch[1] };
+}
 
 // The brand score and the overall with brand are recomputed from the parts on the line. The line
 // right after it is the outcome notice. Returns the parts (null when not measured), or undefined
 // when the line is unusable.
 function checkBrandAuthority(report, { L, cli }, problems) {
   const f = L.fields;
-  const pattern = brandPattern(L);
   const index = report.lines.findIndex((line) => line.startsWith(`${f.brandAuthority}:`));
-  const found = index === -1 ? null : report.lines[index].match(pattern);
+  const brand = index === -1 ? null : parseBrandSummaryLine(report.lines[index], L);
   const next = index === -1 ? '' : (report.lines[index + 1] ?? '').trim();
   const labels = Object.values(f).map((label) => `${label}:`);
 
@@ -469,23 +592,17 @@ function checkBrandAuthority(report, { L, cli }, problems) {
       `missing the outcome notice: the line right after ${f.brandAuthority} says the report states no ranking, traffic, revenue, or citation outcome`,
     );
   }
-  checkBrandRow(report, L, found, problems);
-  if (found == null) {
+  checkBrandRow(report, L, brand, problems);
+  if (brand == null) {
     problems.push(
       `missing or malformed ${f.brandAuthority} line ("${L.values.notMeasured}." or the score, four parts, and ${f.overallWithBrand})`,
     );
 
     return undefined;
   }
-  if (found[1] != null) return null;
+  if (!brand.measured) return null;
 
-  const [score, presence, sameAs, reviews, mentions, overall] = found.slice(2);
-  const parts = {
-    presence: brandPart(presence),
-    sameAs: brandPart(sameAs),
-    reviews: brandPart(reviews),
-    mentions: brandPart(mentions),
-  };
+  const { score, parts, overall } = brand;
 
   if (parts.presence == null) {
     problems.push(`${f.brandAuthority}: presence must be 0-100 when web search runs`);
@@ -522,8 +639,8 @@ function checkBrandAuthority(report, { L, cli }, problems) {
 // The component table has one brand row: score, 0.20, proxy when measured.
 function checkBrandRow(report, L, brand, problems) {
   const f = L.fields;
-  const row = report.lines.find((line) =>
-    new RegExp(`^\\|\\s*${esc(f.brandAuthority)}\\s*\\|`, 'u').test(line),
+  const row = report.lines.find(
+    (line) => line.startsWith('|') && splitRow(line)[0] === f.brandAuthority,
   );
 
   if (row == null) {
@@ -534,10 +651,9 @@ function checkBrandRow(report, L, brand, problems) {
   if (brand == null) return;
 
   const cells = splitRow(row);
-  const want =
-    brand[1] != null
-      ? [L.values.notMeasured, L.values.notCounted, L.enums.evidence.insufficient]
-      : [brand[2], '0.20', L.enums.evidence.proxy];
+  const want = !brand.measured
+    ? [L.values.notMeasured, L.values.notCounted, L.enums.evidence.insufficient]
+    : [brand.score, '0.20', L.enums.evidence.proxy];
 
   if (cells.slice(1, 4).join('|') !== want.join('|')) {
     problems.push(`${f.brandAuthority} row must read ${want.join(', ')}`);
@@ -730,7 +846,21 @@ function checkPrefill(rows, prefill, { L }, problems) {
 
 // ---- Plan, items, Priority ------------------------------------------------------------------
 
-const optionalPrefix = (L) => new RegExp(`^${esc(L.values.optional)}:\\s*`, 'iu');
+function stripOptionalPrefix(title, L) {
+  const prefix = L.values.optional;
+
+  if (title.slice(0, prefix.length).toLowerCase() !== prefix.toLowerCase()) return title;
+
+  const rest = title.slice(prefix.length).match(/^\s*:\s*(.*)$/s);
+
+  return rest ? rest[1] : title;
+}
+
+function isOptionalPlanTitle(title, L) {
+  const afterId = title.match(/^P\d+\.\s*(.*)$/)?.[1];
+
+  return afterId != null && stripOptionalPrefix(afterId, L) !== afterId;
+}
 
 function planEntry(block, L) {
   const f = L.fields;
@@ -739,10 +869,18 @@ function planEntry(block, L) {
   const lines = block.lines.map((line) => line.trim());
   const one = (key) => listValues(lines, f[key])[0] ?? null;
   const head = lines.find((line) => line.startsWith(`- ${f.severity}:`)) ?? '';
-  const part = (key) =>
-    head.match(
-      new RegExp(`(?:^-\\s*|\\.\\s+)${esc(f[key])}:\\s*([^.]*?)\\s*(?=\\.(?:\\s|$)|$)`, 'u'),
-    )?.[1] ?? null;
+  const headParts = head.replace(/^- /, '').split(/\.\s+/);
+  const part = (key) => {
+    const prefix = `${f[key]}:`;
+
+    for (const segment of headParts) {
+      const trimmed = segment.replace(/\.$/, '');
+
+      if (trimmed.startsWith(prefix)) return trimmed.slice(prefix.length).trim();
+    }
+
+    return null;
+  };
   const impact = part('impact');
   const scoped = impact?.match(/^(.*?)\s*\(([^)]*)\)\s*$/);
   const phase = part('phase');
@@ -905,13 +1043,13 @@ function checkPlanFields(entry, ctx, problems) {
   }
   for (const verify of entry.verifies) {
     checkVerify(verify, `${entry.id}: ${f.verify}`, problems, ctx);
-    const matched = verify.trim().match(ctx.verify.check);
+    const matched = ctx.verify.parseCheck(verify.trim());
 
     if (
       matched != null &&
-      (matched[1] ?? 'audit') === 'audit' &&
-      matched[2] === 'citability:page-score' &&
-      matched[4] === 'pass' &&
+      (matched.command ?? 'audit') === 'audit' &&
+      matched.target === 'citability:page-score' &&
+      matched.expected === 'pass' &&
       isSingleBlockPageScoreVerify(entry, ctx)
     ) {
       problems.push(
@@ -1003,7 +1141,7 @@ function checkExampleScripts(entry, problems) {
 function verifyChecksId(verify, id, ctx) {
   const span = `\`${id}\``;
 
-  if (ctx.verify.check.test(verify)) return verify.includes(span);
+  if (ctx.verify.isCheck(verify)) return verify.includes(span);
 
   const at = verify.indexOf(span);
 
@@ -1030,7 +1168,7 @@ function checkVerifyCoverage(entry, ctx, problems) {
     }
   }
   for (const verify of entry.verifies) {
-    if (!ctx.verify.manual.test(verify)) continue;
+    if (!ctx.verify.isManual(verify)) continue;
 
     const spans = commandSpans(verify);
 
@@ -1052,7 +1190,6 @@ function checkItems(report, ctx, planIds, problems) {
   const f = L.fields;
   const items = [];
   const linked = new Set();
-  const planRef = new RegExp(`^- ${esc(f.plan)}:\\s*(P\\d+)\\b`, 'u');
 
   for (const key of ITEM_SECTIONS) {
     for (const block of splitBy(sectionLines(report, key), '### ')) {
@@ -1067,7 +1204,9 @@ function checkItems(report, ctx, planIds, problems) {
         evidence: enumToken(L, 'evidence', value('evidence')),
         confidence: enumToken(L, 'confidence', value('confidence')),
       };
-      const refs = lines.map((line) => line.match(planRef)?.[1]).filter(Boolean);
+      const refs = listValues(lines, f.plan)
+        .map((text) => text.match(/^(P\d+)\b/)?.[1])
+        .filter(Boolean);
       const cliIds = value('cliIds');
       const trust = value('trust');
 
@@ -1151,15 +1290,11 @@ function checkPriority(report, ctx, plan, items, problems) {
   const f = L.fields;
   const planIndex = new Map(plan.map((entry, index) => [entry.id, index]));
   const lines = sectionLines(report, 'priority').filter((line) => /^\d+\.\s/.test(line));
-  const pattern = new RegExp(
-    `^\\d+\\.\\s+(.+?)\\.\\s+${esc(f.severity)}:\\s*([^.]+)\\.\\s+${esc(f.confidence)}:\\s*([^.]+)\\.\\s+${esc(f.plan)}:\\s*(P\\d+)\\b`,
-    'u',
-  );
   const titles = [];
   let previousRef = null;
 
   for (const line of lines) {
-    const found = line.match(pattern);
+    const found = parsePriorityLine(line, f);
 
     if (found == null) {
       problems.push(
@@ -1168,7 +1303,7 @@ function checkPriority(report, ctx, plan, items, problems) {
       continue;
     }
 
-    const [, title, , confidenceLabel, ref] = found;
+    const { title, confidence: confidenceLabel, plan: ref } = found;
     const item = items.find((candidate) => candidate.title === title);
     const confidence = enumToken(L, 'confidence', confidenceLabel);
 
@@ -1224,8 +1359,9 @@ function checkPlanShape(report, plan, { L }, problems) {
     }
   }
 
-  const optional = new RegExp(`^P\\d+\\.\\s*${esc(L.values.optional)}:`, 'iu');
-  const low = plan.filter((entry) => entry.severity === 'low' && !optional.test(entry.title));
+  const low = plan.filter(
+    (entry) => entry.severity === 'low' && !isOptionalPlanTitle(entry.title, L),
+  );
 
   if (low.length > MAX_LOW_ENTRIES) {
     problems.push(
@@ -1491,25 +1627,25 @@ function verifyPayload(command, ctx, label, problems) {
 
 function checkVerify(value, label, problems, ctx) {
   const text = value.trim();
-  const match = text.match(ctx.verify.check);
+  const match = ctx.verify.parseCheck(text);
 
   // The expected value may be page text with spaces, so only a program name makes it runnable.
   if (match != null) {
-    checkExtraSpans(commandSpans(match[5]), label, problems);
-    if (COMMAND_LIKE.test(match[4]) && !isReadCommand(match[4])) {
-      problems.push(`${label}: command is not a SearchUnit read command: ${match[4]}`);
+    checkExtraSpans(commandSpans(match.tail), label, problems);
+    if (COMMAND_LIKE.test(match.expected) && !isReadCommand(match.expected)) {
+      problems.push(`${label}: command is not a SearchUnit read command: ${match.expected}`);
     }
   } else {
     checkExtraSpans(commandSpans(text), label, problems);
   }
-  if (ctx.verify.manual.test(text)) return;
+  if (ctx.verify.isManual(text)) return;
   if (match == null) {
     problems.push(`${label} must read ${ctx.verify.template}`);
 
     return;
   }
 
-  const [, command = 'audit', target, opLabel, expected] = match;
+  const { command = 'audit', target, opLabel, expected } = match;
   const op = opLabel === ctx.L.verify.contains ? 'contains' : 'is';
 
   if (ctx.rotatingHome && command === 'seo-check homepage' && target === 'internalLinkIndex') {
@@ -1605,10 +1741,10 @@ const SEO_CHECK_COMMAND = /\bseo-check "([^"]+)"/;
 // The page keys of the context URLs a Verify line reads: the role of `seo-check <role>:`, or a URL or
 // root path on the audited host in a manual line.
 function verifyContextUrls(verify, ctx) {
-  const role = verify.match(ctx.verify.check)?.[1]?.match(/^seo-check ([a-z][a-z0-9-]*)$/)?.[1];
+  const role = ctx.verify.parseCheck(verify)?.command?.match(/^seo-check ([a-z][a-z0-9-]*)$/)?.[1];
 
   if (role != null) return ctx.roles.has(role) ? [ctx.roles.get(role)] : [];
-  if (!ctx.verify.manual.test(verify)) return [];
+  if (!ctx.verify.isManual(verify)) return [];
 
   let audited;
 
@@ -1904,14 +2040,32 @@ function freeText(line) {
     .replace(/\b(?:https?|ftp):\/\/\S+/gi, ' ');
 }
 
-function codePattern() {
+function cliCodeSet() {
   const blockers = [...readRef('cli-facts.md').matchAll(/`blocker:([a-z_]+)`/g)].map((m) => m[1]);
-  const words = [...new Set([...CLI_CODES, ...blockers])];
 
-  return new RegExp(
-    `(?<![\\p{L}\\p{N}_-])(?:${alternation(words)}|http_\\d+|[a-z][a-z0-9-]*:[A-Za-z0-9_][\\w.-]*)(?![\\p{L}\\p{N}_-])`,
-    'gu',
-  );
+  return new Set([...CLI_CODES, ...blockers]);
+}
+
+const CLI_CODE_SHAPE = /^(?:http_\d+|[a-z][a-z0-9-]*:[A-Za-z0-9_][\w.-]*)$/;
+
+function findCliCodes(text, wordSet) {
+  const hits = [];
+
+  for (const m of text.matchAll(/http_\d+|[a-z][a-z0-9-]*:[A-Za-z0-9_][\w.-]*|[\p{L}\p{N}_-]+/gu)) {
+    const [token] = m;
+
+    if (!wordSet.has(token) && !CLI_CODE_SHAPE.test(token)) continue;
+    if (
+      BEFORE_WORD.test(text.slice(0, m.index)) ||
+      AFTER_WORD.test(text.slice(m.index + token.length))
+    ) {
+      continue;
+    }
+
+    hits.push(token);
+  }
+
+  return hits;
 }
 
 const isReauditCommand = (entry) => entry.section === 'reaudit' && isCommandLine(entry.line);
@@ -1919,16 +2073,16 @@ const isReauditCommand = (entry) => entry.section === 'reaudit' && isCommandLine
 // A CLI code outside code reads as a word of no language. The writer words it in the report
 // language or puts it in backticks.
 function checkCliCodes(report, { L }, problems) {
-  const codes = codePattern();
+  const words = cliCodeSet();
   const english = primaryTag(L.lang) === 'en';
 
   for (const entry of report.body) {
     if (isReauditCommand(entry)) continue;
 
     const text = freeText(entry.line);
-    const found = [...text.matchAll(codes), ...(english ? [] : text.matchAll(ENGLISH_CODES))];
+    const englishHits = english ? [] : [...text.matchAll(ENGLISH_CODES)].map((match) => match[0]);
 
-    for (const [code] of found) {
+    for (const code of [...findCliCodes(text, words), ...englishHits]) {
       problems.push(
         `${L.sections[entry.section] ?? entry.section}: CLI code "${code}" outside code. Word it in the report language or put it in backticks: ${entry.line.trim().slice(0, 80)}`,
       );
@@ -2044,12 +2198,25 @@ function checkSearchConsoleTable(report, { L }, problems) {
   }
 }
 
+function containsExactUrl(text, url) {
+  let pos = text.indexOf(url);
+
+  while (pos !== -1) {
+    const next = text[pos + url.length] ?? '';
+
+    if (!/[\w/%?#=&~+-]/.test(next)) return true;
+
+    pos = text.indexOf(url, pos + 1);
+  }
+
+  return false;
+}
+
 // The full audited URL stays in the title, Target, Sample Coverage, Re-audit commands, and Search
 // Console. Items, Plan, Checks, and checklist lines say "audited URL" in the report language.
 function checkAuditedUrl(report, { L, cli }, problems) {
   if (typeof cli.url !== 'string' || cli.url === '') return;
 
-  const pattern = new RegExp(`${esc(cli.url)}(?![\\w/%?#=&~+-])`);
   const texts = [
     ...['whatWorks', 'whatIsWrong', 'whatToImprove', 'priority', 'plan', 'checks'].map((key) => [
       L.sections[key],
@@ -2064,7 +2231,7 @@ function checkAuditedUrl(report, { L, cli }, problems) {
   for (const [name, lines] of texts) {
     const text = lines.join('\n').replace(/^ {0,3}(`{3,}|~{3,})[\s\S]*?^ {0,3}\1/gm, '');
 
-    if (pattern.test(text)) {
+    if (containsExactUrl(text, cli.url)) {
       problems.push(
         `${name}: names the audited URL in full. Say "audited URL" in the report language`,
       );
@@ -2086,18 +2253,57 @@ function checkCited(md, cli, problems) {
 
 // ---- Recurrence and Check changes --------------------------------------------------------------
 
+function parseRecurrenceState(line, f, L) {
+  const m = line.match(/^- `([^`]+)`: ([^.]+)\. ([^:]+): ([^.]+)\.(.*)$/u);
+
+  if (!m || m[3] !== f.plan) return null;
+  if (!/^P\d+$/.test(m[4]) && m[4] !== L.values.none) return null;
+
+  return {
+    id: m[1],
+    stateLabel: m[2],
+    state: enumToken(L, 'recurrence', m[2]),
+    plan: sameLabel(m[4], L.values.none) ? 'none' : m[4],
+    rest: m[5].trim(),
+  };
+}
+
+function parseRecurrenceDelta(text, group, L) {
+  const m = text.match(/^(.+?) → (.+?)\.\s+([^:]+):\s*(.*)$/u);
+
+  if (!m) return null;
+
+  return {
+    fromLabel: m[1],
+    toLabel: m[2],
+    from: enumToken(L, group, m[1]),
+    to: enumToken(L, group, m[2]),
+    kind: enumToken(L, 'changeKind', m[3]),
+    reason: m[4].trim(),
+  };
+}
+
+function parseRecurrenceChange(line, L) {
+  const m = line.match(/^- `([a-z][a-z0-9-]*)`: (.+)$/u);
+  const delta = m ? parseRecurrenceDelta(m[2], 'result', L) : null;
+
+  return delta ? { slug: m[1], ...delta } : null;
+}
+
+function parseRecurrenceItem(line, L) {
+  const prefix = `- ${L.values.item} `;
+
+  if (!line.startsWith(prefix)) return null;
+
+  const m = line.slice(prefix.length).match(/^"(.+)": (.+)$/u);
+  const delta = m ? parseRecurrenceDelta(m[2], 'severity', L) : null;
+
+  return delta ? { title: stripOptionalPrefix(m[1], L), ...delta } : null;
+}
+
 function parseRecurrence(report, L) {
   const f = L.fields;
   const parsed = { states: [], changes: [], items: [], other: [], heading: -1 };
-  const stateLine = new RegExp(
-    `^- \`([^\`]+)\`: ([^.]+)\\. ${esc(f.plan)}: (P\\d+|${esc(L.values.none)})\\.(.*)$`,
-    'u',
-  );
-  const changeLine = /^- `([a-z][a-z0-9-]*)`: (.+?) → (.+?)\.\s+([^:]+):\s*(.*)$/u;
-  const itemLine = new RegExp(
-    `^- ${esc(L.values.item)} "(.+)": (.+?) → (.+?)\\.\\s+([^:]+):\\s*(.*)$`,
-    'u',
-  );
 
   sectionLines(report, 'recurrence').forEach((raw, index) => {
     const line = raw.trim();
@@ -2106,37 +2312,12 @@ function parseRecurrence(report, L) {
     if (line === '') return;
     if (line.startsWith('#')) {
       if (line === `### ${L.sections.checkChanges}`) parsed.heading = index;
-    } else if ((found = line.match(changeLine))) {
-      parsed.changes.push({
-        index,
-        line,
-        slug: found[1],
-        fromLabel: found[2],
-        toLabel: found[3],
-        from: enumToken(L, 'result', found[2]),
-        to: enumToken(L, 'result', found[3]),
-        kind: enumToken(L, 'changeKind', found[4]),
-        reason: found[5].trim(),
-      });
-    } else if ((found = line.match(itemLine))) {
-      parsed.items.push({
-        index,
-        title: found[1].replace(optionalPrefix(L), ''),
-        from: enumToken(L, 'severity', found[2]),
-        to: enumToken(L, 'severity', found[3]),
-        kind: enumToken(L, 'changeKind', found[4]),
-        reason: found[5].trim(),
-      });
-    } else if ((found = line.match(stateLine))) {
-      parsed.states.push({
-        index,
-        line,
-        id: found[1],
-        stateLabel: found[2],
-        state: enumToken(L, 'recurrence', found[2]),
-        plan: sameLabel(found[3], L.values.none) ? 'none' : found[3],
-        rest: found[4].trim(),
-      });
+    } else if ((found = parseRecurrenceChange(line, L))) {
+      parsed.changes.push({ index, line, ...found });
+    } else if ((found = parseRecurrenceItem(line, L))) {
+      parsed.items.push({ index, ...found });
+    } else if ((found = parseRecurrenceState(line, f, L))) {
+      parsed.states.push({ index, line, ...found });
     } else {
       parsed.other.push({ index, line });
     }
@@ -2538,12 +2719,17 @@ function checkContextFacts(report, { L }, context, problems) {
 // needs a reason after it.
 function installState(text, L) {
   const value = String(text).trim();
+  const lower = value.toLowerCase();
   const states = Object.entries(L.enums.install).sort((a, b) => b[1].length - a[1].length);
 
   for (const [token, label] of states) {
-    const tail = token === 'install failed' ? '\\s+\\S' : '(?![\\p{L}])';
+    if (!lower.startsWith(label.toLowerCase())) continue;
 
-    if (new RegExp(`^${esc(label)}${tail}`, 'iu').test(value)) return token;
+    const rest = value.slice(label.length);
+
+    if (token === 'install failed' ? /^\s+\S/u.test(rest) : !/^\p{L}/u.test(rest)) {
+      return token;
+    }
   }
 
   return null;
@@ -2587,11 +2773,18 @@ function checkEvidenceLimits(report, ctx, merged, problems) {
   const f = L.fields;
   const name = L.sections.evidenceLimits;
   const lines = trimmedLines(sectionLines(report, 'evidenceLimits'));
-  const results = alternation(Object.values(L.enums.result));
+  const resultLabels = Object.values(L.enums.result).sort((a, b) => b.length - a.length);
 
   for (const [slug, label] of Object.entries(L.evidenceLimits)) {
     const line = lines.find((text) => text.startsWith(`${label}:`));
-    const result = line?.match(new RegExp(`^${esc(label)}:\\s*(${results})\\.`, 'iu'))?.[1];
+    const rest = line?.slice(label.length + 1).trimStart();
+    const result = rest
+      ? resultLabels.find(
+          (candidate) =>
+            rest.toLowerCase().startsWith(candidate.toLowerCase()) &&
+            rest[candidate.length] === '.',
+        )
+      : null;
 
     if (line == null) {
       problems.push(`${name}: missing ${label}: line`);
@@ -2681,16 +2874,33 @@ function checkVerificationLine(lines, { L }, merged, problems) {
   return counts;
 }
 
+function findCutTokenAfter(text, token) {
+  const prefix = `${token} `;
+  let pos = text.indexOf(prefix);
+
+  while (pos !== -1) {
+    if (pos === 0 || !/\p{L}/u.test(text.slice(0, pos).slice(-1))) {
+      return text.slice(pos + prefix.length);
+    }
+
+    pos = text.indexOf(prefix, pos + 1);
+  }
+
+  return null;
+}
+
 // The Cuts line: each payload cut as a cut label, render and lighthouse as `ok` or a backticked
 // `<status> <reason>`.
 function checkCuts(line, { L, cli }, problems) {
   const f = L.fields;
   const text = line.slice(f.cuts.length + 1);
-  const cuts = alternation(Object.values(L.enums.cut));
+  const cuts = Object.values(L.enums.cut).sort((a, b) => b.length - a.length);
 
   for (const [token, value] of Object.entries(cutValues(cli))) {
+    const after = findCutTokenAfter(text, token);
+
     if (!CUT_TOKENS.includes(token)) {
-      const found = text.match(new RegExp(`(?<![\\p{L}])${token} (ok|\`[^\`]+\`)`, 'u'))?.[1];
+      const found = after?.match(/^(ok|`[^`]+`)/u)?.[1];
       const shown = value === 'ok' ? 'ok' : `\`${value}\``;
 
       if (found !== shown)
@@ -2698,7 +2908,14 @@ function checkCuts(line, { L, cli }, problems) {
       continue;
     }
 
-    const found = text.match(new RegExp(`(?<![\\p{L}])${token} (${cuts})(?=[.\\s]|$)`, 'iu'))?.[1];
+    const found = after
+      ? cuts.find((cut) => {
+          if (!after.toLowerCase().startsWith(cut.toLowerCase())) return false;
+          const next = after[cut.length] ?? '';
+
+          return next === '' || /^[.\s]$/.test(next);
+        })
+      : null;
     const expected = enumLabel(L, 'cut', value);
 
     if (found == null || found.toLowerCase() !== expected.toLowerCase()) {
@@ -2782,14 +2999,16 @@ function rotatingHome(cli, gscInspect) {
 // Under that rule, an internal-links Plan entry above low proposes a stable link: a Verify that
 // reads `internalLinkIndex` on a context role other than the homepage.
 function checkOrphanEntries(plan, { L }, problems) {
-  const stable = new RegExp(
-    `^seo-check (?!homepage:)[a-z][a-z0-9-]*: \`internalLinkIndex\` ${esc(L.verify.contains)} `,
-    'u',
-  );
+  const stablePrefix = `${L.verify.contains} `;
+  const isStableVerify = (verify) => {
+    const m = verify.match(/^seo-check ([a-z][a-z0-9-]*): `internalLinkIndex` (.+)$/u);
+
+    return m != null && m[1] !== 'homepage' && m[2].startsWith(stablePrefix);
+  };
 
   for (const entry of plan) {
     if (!/\binternal-links\b/.test(entry.source) || entry.severity === 'low') continue;
-    if (!entry.verifies.some((verify) => stable.test(verify))) {
+    if (!entry.verifies.some(isStableVerify)) {
       problems.push(
         `${entry.id}: the audited URL is indexed and in the sitemap, and the news home rotates. An internal-links entry is low, or it links from a stable hub, tag, or category page with a ${L.fields.verify} on that page (seo-check <role>: \`internalLinkIndex\` ${L.verify.contains} \`audited-url\`.)`,
       );

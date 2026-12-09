@@ -80,19 +80,52 @@ export function judgmentSlugs(text = readRef('verification.md')) {
   );
 }
 
-// A table id pattern as a regex: `*` is any text, `<name>` is one segment.
+function matchTokens(tokens, tokenIndex, value, valueIndex) {
+  if (tokenIndex === tokens.length) return valueIndex === value.length;
+
+  const token = tokens[tokenIndex];
+
+  if (token.kind === 'star') {
+    for (let next = value.length; next >= valueIndex; next -= 1) {
+      if (matchTokens(tokens, tokenIndex + 1, value, next)) return true;
+    }
+
+    return false;
+  }
+
+  if (token.kind === 'segment') {
+    const colon = value.indexOf(':', valueIndex);
+    const limit = colon === -1 ? value.length : colon;
+
+    for (let next = limit; next > valueIndex; next -= 1) {
+      if (matchTokens(tokens, tokenIndex + 1, value, next)) return true;
+    }
+
+    return false;
+  }
+
+  if (!value.startsWith(token.text, valueIndex)) return false;
+
+  return matchTokens(tokens, tokenIndex + 1, value, valueIndex + token.text.length);
+}
+
+// A table id pattern matcher: `*` is any text, `<name>` is one segment.
 function idPattern(id) {
-  const source = id
+  const tokens = id
     .split(/(\*|<[^>]+>)/)
+    .filter(Boolean)
     .map((part) => {
-      if (part === '*') return '.*';
-      if (/^<[^>]+>$/.test(part)) return '[^:]+';
+      if (part === '*') return { kind: 'star' };
+      if (/^<[^>]+>$/.test(part)) return { kind: 'segment' };
 
-      return part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    })
-    .join('');
+      return { kind: 'literal', text: part };
+    });
 
-  return new RegExp(`^${source}$`);
+  return {
+    test(value) {
+      return typeof value === 'string' && matchTokens(tokens, 0, value, 0);
+    },
+  };
 }
 
 // The "Page check findings" table of cli-facts.md, as a function from a finding or blocker id

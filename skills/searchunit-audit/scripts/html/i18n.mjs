@@ -1203,13 +1203,16 @@ export function createI18n(rawLang, labels, localeTag) {
     return cliLabel ? String(cliLabel) : String(token || '');
   }
 
+  const HTML_ENTITIES = Object.freeze({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    "'": '&#39;',
+    '"': '&quot;',
+  });
+
   function esc(value) {
-    return String(value ?? '')
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('\x27', '&#39;')
-      .replaceAll('\x22', '&quot;');
+    return String(value ?? '').replace(/[&<>'"]/g, (ch) => HTML_ENTITIES[ch]);
   }
 
   function richText(value) {

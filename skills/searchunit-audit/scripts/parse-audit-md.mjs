@@ -2,8 +2,16 @@ import { builtInLabels } from './labels.mjs';
 
 const APPENDIX_MARKER = '<!-- searchunit:technical-appendix -->';
 
-function escapeRegExp(text) {
-  return String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function headingIndex(text, heading) {
+  let pos = 0;
+
+  for (const line of text.split(/\r?\n/)) {
+    if (line.startsWith('## ') && line.slice(3).trim() === heading) return pos;
+
+    pos += line.length + (text[pos + line.length] === '\r' ? 2 : 1);
+  }
+
+  return -1;
 }
 
 function splitColon(text) {
@@ -33,12 +41,10 @@ export function stripTechnicalAppendix(md, labels = null) {
   const heading = labels?.sections?.technicalAppendix;
 
   if (heading) {
-    const match = text.match(
-      new RegExp(`(?:^|\\r?\\n)##\\s+${escapeRegExp(heading)}\\s*(?:\\r?\\n|$)`),
-    );
+    const idx = headingIndex(text, heading);
 
-    if (match && match.index !== undefined) {
-      text = text.slice(0, match.index);
+    if (idx !== -1) {
+      text = text.slice(0, idx);
     }
   }
 
@@ -122,6 +128,31 @@ function extractField(lines, label) {
   return null;
 }
 
+/**
+ * Extracts a numeric brand-part score or null (`n/a`) for the first matching label candidate.
+ */
+export function matchBrandPart(text, candidates, naTokens) {
+  const lower = text.toLowerCase();
+
+  for (const label of candidates) {
+    if (!label) continue;
+
+    const target = label.toLowerCase();
+    let pos = lower.indexOf(target);
+
+    while (pos !== -1) {
+      const token = text.slice(pos + target.length).match(/^\s+([^\s,.)]+)/)?.[1];
+
+      if (token && /^\d+$/.test(token)) return Number(token);
+      if (token && naTokens.includes(token.toLowerCase())) return null;
+
+      pos = lower.indexOf(target, pos + 1);
+    }
+  }
+
+  return undefined;
+}
+
 function parseBrandParts(line, L) {
   if (!line) return undefined;
 
@@ -136,13 +167,8 @@ function parseBrandParts(line, L) {
     mentions: 'mentions',
   };
   const naWord = cleanVal(L.values?.notAvailable ?? 'n/a').toLowerCase();
-  const parsePart = (label) => {
-    const m = line.match(new RegExp(`${escapeRegExp(label)}\\s+(\\d+|n\\/a|${naWord})`, 'i'));
-
-    if (!m) return null;
-
-    return /^\d+$/.test(m[1]) ? Number(m[1]) : null;
-  };
+  const naTokens = naWord && naWord !== 'n/a' ? ['n/a', naWord] : ['n/a'];
+  const parsePart = (label) => matchBrandPart(line, [label], naTokens) ?? null;
 
   const presence = parsePart(parts.presence);
 
@@ -294,27 +320,65 @@ function parseIssues(lines, L, maps) {
   return items;
 }
 
+/**
+ * Parses a numbered priority line (`<n>. <title>. <Severity>: <sev>. <Confidence>: <conf>. <Plan>: P<k>...`).
+ */
+export function parsePriorityLine(line, fields, { caseInsensitive = false } = {}) {
+  const numbered = String(line ?? '')
+    .trim()
+    .match(/^\d+\.\s+(.+)$/);
+
+  if (!numbered) return null;
+
+  const rest = numbered[1];
+  const haystack = caseInsensitive ? rest.toLowerCase() : rest;
+  const marker = (label) => `. ${caseInsensitive ? label.toLowerCase() : label}:`;
+  const sevMarker = marker(fields.severity ?? 'Severity');
+  const confMarker = marker(fields.confidence ?? 'Confidence');
+  const planMarker = marker(fields.plan ?? 'Plan');
+  const sevAt = haystack.indexOf(sevMarker);
+
+  if (sevAt === -1) return null;
+
+  const confAt = haystack.indexOf(confMarker, sevAt + sevMarker.length);
+
+  if (confAt === -1) return null;
+
+  const planAt = haystack.indexOf(planMarker, confAt + confMarker.length);
+
+  if (planAt === -1) return null;
+
+  const title = rest.slice(0, sevAt).trim();
+  const severity = rest.slice(sevAt + sevMarker.length, confAt).trim();
+  const confidence = rest.slice(confAt + confMarker.length, planAt).trim();
+  const tail = rest.slice(planAt + planMarker.length).match(/^\s*(P\d+)(\b.*)$/i);
+
+  if (!title || !severity || !confidence || !tail) return null;
+
+  return {
+    title,
+    severity,
+    confidence,
+    plan: tail[1],
+    hasPlanPeriod: tail[2].startsWith('.'),
+    text: tail[2].replace(/^\.\s*/, '').trim(),
+  };
+}
+
 function parsePriority(lines, L, maps) {
   const f = L.fields ?? {};
-  const sevLabel = escapeRegExp(f.severity ?? 'Severity');
-  const confLabel = escapeRegExp(f.confidence ?? 'Confidence');
-  const planLabel = escapeRegExp(f.plan ?? 'Plan');
-  const pattern = new RegExp(
-    `^\\d+\\.\\s+(.+?)\\.\\s+${sevLabel}:\\s*([^.]+)\\.\\s+${confLabel}:\\s*([^.]+)\\.\\s+${planLabel}:\\s*(P\\d+)\\.\\s*(.*)$`,
-    'i',
-  );
   const items = [];
 
   for (const line of lines) {
-    const m = line.trim().match(pattern);
+    const parsed = parsePriorityLine(line, f, { caseInsensitive: true });
 
-    if (!m) continue;
+    if (!parsed || !parsed.hasPlanPeriod) continue;
 
     items.push({
-      title: m[1].trim(),
-      severity: enumTok(maps.severity, m[2], 'medium'),
-      action: m[4].toLowerCase(),
-      text: m[5].trim(),
+      title: parsed.title,
+      severity: enumTok(maps.severity, parsed.severity, 'medium'),
+      action: parsed.plan.toLowerCase(),
+      text: parsed.text,
     });
   }
 
@@ -516,10 +580,23 @@ function parseChecks(lines, L, maps) {
   });
 }
 
+function stripSeoSuffix(rest, seoScoreLabel) {
+  const m = rest.match(/^(.*?)(?:,\s*)?([^,]*?)\s+\d+\.?$/);
+
+  if (!m) return rest;
+
+  const label = m[2].trim().toLowerCase();
+
+  if (label === seoScoreLabel.toLowerCase() || label === 'seo score') {
+    return m[1].trim();
+  }
+
+  return rest;
+}
+
 function parseSample(lines, L) {
   const roleMap = reverseMap(L.enums?.role);
-  const seoScoreLabel = escapeRegExp(L.fields?.seoScore ?? 'SEO score');
-  const seoSuffix = new RegExp(`,?\\s*(?:${seoScoreLabel}|SEO score)\\s*\\d+\\.?$`, 'i');
+  const seoScoreLabel = L.fields?.seoScore ?? 'SEO score';
   const sample = [];
   let sampleSentence = '';
 
@@ -542,7 +619,7 @@ function parseSample(lines, L) {
           role,
           url,
           template,
-          status: rest.replace(seoSuffix, '').trim(),
+          status: stripSeoSuffix(rest, seoScoreLabel),
           seo: seoMatch ? seoMatch[1] : '',
         });
       } else {
