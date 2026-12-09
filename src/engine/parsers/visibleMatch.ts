@@ -73,11 +73,31 @@ function jsonPriceForm(price: string): string | null {
   return Number.isFinite(value) ? value.toFixed(2) : null;
 }
 
+const BEFORE_WORD_CHAR = /[\p{L}\p{N}]$/u;
+const AFTER_WORD_CHAR = /^[\p{L}\p{N}]/u;
+
 /** Whether `phrase` appears in the normalized page as whole words (no substring hits). */
 function hasWords(page: string, phrase: string): boolean {
-  const escaped = normalizeVisibleText(phrase).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const target = normalizeVisibleText(phrase);
 
-  return new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}($|[^\\p{L}\\p{N}])`, 'u').test(page);
+  if (!target) {
+    return false;
+  }
+
+  let pos = page.indexOf(target);
+
+  while (pos !== -1) {
+    const before = page.slice(0, pos);
+    const after = page.slice(pos + target.length);
+
+    if (!BEFORE_WORD_CHAR.test(before) && !AFTER_WORD_CHAR.test(after)) {
+      return true;
+    }
+
+    pos = page.indexOf(target, pos + 1);
+  }
+
+  return false;
 }
 
 function absent(ctx: Context, value: string): boolean {
