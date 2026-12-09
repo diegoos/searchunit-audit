@@ -20,7 +20,6 @@ node_modules/
 
 # Output of 'npm pack'
 *.tgz
-dist/
 
 # dotenv environment variables file
 .env*

@@ -1,0 +1,9 @@
+_/
+tmp/
+.vscode/
+.github/
+.idea/
+.vscode/
+.husky/
+bun.lockb
+scripts/
