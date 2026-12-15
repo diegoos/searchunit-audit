@@ -115,7 +115,7 @@ export default defineConfig({
       ],
       plugins: [
         starlightVersions({
-          current: { label: 'v0.0.2' },
+          current: { label: 'v0.0.3' },
           versions: [{ slug: '0.0.1', label: 'v0.0.1' }],
         }),
         starlightPageActions({ position: 'page-title' }),
