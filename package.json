@@ -17,7 +17,7 @@
   "author": "Diego Oliveira",
   "repository": {
     "type": "git",
-    "url": "https://github.com/diegoos/searchunit-audit.git"
+    "url": "git+https://github.com/diegoos/searchunit-audit.git"
   },
   "bin": {
     "searchunit": "dist/cli.js"
