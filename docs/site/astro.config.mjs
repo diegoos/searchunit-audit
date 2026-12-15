@@ -1,8 +1,47 @@
 // @ts-check
+import { writeFile } from 'node:fs/promises';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightPageActions from 'starlight-page-actions';
 import starlightVersions from 'starlight-versions';
+
+const HEADERS_FILE = `/*
+  Cache-Control: public, max-age=21600
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/favicon.ico
+  Cache-Control: public, max-age=31536000
+
+/favicon.svg
+  Cache-Control: public, max-age=31536000
+
+/favicon-96x96.png
+  Cache-Control: public, max-age=31536000
+
+/apple-touch-icon.png
+  Cache-Control: public, max-age=31536000
+
+/web-app-manifest-192x192.png
+  Cache-Control: public, max-age=31536000
+
+/web-app-manifest-512x512.png
+  Cache-Control: public, max-age=31536000
+
+/social-1200.png
+  Cache-Control: public, max-age=31536000
+`;
+
+/** @type {import('astro').AstroIntegration} */
+const cloudflareHeaders = {
+  name: 'cloudflare-headers',
+  hooks: {
+    'astro:build:done': async ({ dir }) => {
+      await writeFile(new URL('_headers', dir), HEADERS_FILE, 'utf8');
+    },
+  },
+};
 
 // Production origin (docs.searchunit.io). Page actions build AI and share URLs from it.
 
@@ -122,5 +161,6 @@ export default defineConfig({
         componentOverrides,
       ],
     }),
+    cloudflareHeaders,
   ],
 });
