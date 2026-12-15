@@ -5,10 +5,20 @@ import { Icon } from '@astrojs/starlight/components';
 const label = Astro.locals.starlightRoute.lang.startsWith('pt') ? 'Tema escuro' : 'Dark theme';
 ---
 
-<button type="button" class="theme-toggle" data-theme-toggle aria-label={label} aria-pressed="false">
-  <span class="theme-toggle__icons" aria-hidden="true">
-    <span class="theme-toggle__icon theme-toggle__icon--light"><Icon name="sun" /></span>
-    <span class="theme-toggle__icon theme-toggle__icon--dark"><Icon name="moon" /></span>
+<button
+  type='button'
+  class='theme-toggle'
+  data-theme-toggle
+  aria-label={label}
+  aria-pressed='false'
+>
+  <span class='theme-toggle__icons' aria-hidden='true'>
+    <span class='theme-toggle__icon theme-toggle__icon--light'>
+      <Icon name='sun' />
+    </span>
+    <span class='theme-toggle__icon theme-toggle__icon--dark'>
+      <Icon name='moon' />
+    </span>
   </span>
 </button>
 <script is:inline>
@@ -16,7 +26,9 @@ const label = Astro.locals.starlightRoute.lang.startsWith('pt') ? 'Tema escuro' 
   // `light` or `dark`, the system preference decides, as in the module script.
   (() => {
     const theme = document.documentElement.dataset.theme;
-    const dark = theme === 'dark' || (theme !== 'light' && !matchMedia('(prefers-color-scheme: light)').matches);
+    const dark =
+      theme === 'dark' ||
+      (theme !== 'light' && !matchMedia('(prefers-color-scheme: light)').matches);
     document.currentScript.previousElementSibling.setAttribute('aria-pressed', String(dark));
   })();
 </script>
@@ -45,12 +57,16 @@ const label = Astro.locals.starlightRoute.lang.startsWith('pt') ? 'Tema escuro' 
   // This module runs once per document, so the listeners below are bound once. One delegated click listener covers
   // every toggle, including any added after load.
   const initialTheme = document.documentElement.dataset.theme;
-  applyTheme(
-    initialTheme === 'light' || initialTheme === 'dark' ? initialTheme : systemLight.matches ? 'light' : 'dark',
-  );
+  if (initialTheme === 'light' || initialTheme === 'dark') {
+    applyTheme(initialTheme);
+  } else {
+    applyTheme(systemLight.matches ? 'light' : 'dark');
+  }
 
   document.addEventListener('click', (event) => {
-    if (!(event.target instanceof Element) || !event.target.closest('[data-theme-toggle]')) return;
+    if (!(event.target instanceof Element) || !event.target.closest('[data-theme-toggle]')) {
+      return;
+    }
 
     const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     try {
@@ -63,7 +79,9 @@ const label = Astro.locals.starlightRoute.lang.startsWith('pt') ? 'Tema escuro' 
 
   // Follow the system while no explicit choice is stored.
   systemLight.addEventListener('change', () => {
-    if (storedTheme() === null) applyTheme(systemLight.matches ? 'light' : 'dark');
+    if (storedTheme() === null) {
+      applyTheme(systemLight.matches ? 'light' : 'dark');
+    }
   });
 </script>
 

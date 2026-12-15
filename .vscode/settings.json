@@ -28,5 +28,8 @@
   },
   "[markdown]": {
     "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[astro]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
   }
 }

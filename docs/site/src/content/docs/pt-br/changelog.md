@@ -6,6 +6,12 @@ description: Notas de versão do SearchUnit CLI.
 As versões obedecem ao Semantic Versioning. As notas ficam em Unreleased até que `package.json`
 `version` mude.
 
+## 0.0.3 - 2026-12-15
+
+### Changed
+
+- CLI/Docs: atualiza dependências para as versões mais recentes.
+
 ## 0.0.2 - 2026-12-09
 
 ### Added

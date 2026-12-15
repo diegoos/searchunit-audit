@@ -5,7 +5,7 @@ import VersionSelect from 'starlight-versions/components/VersionSelect.astro';
 // starlight-versions moves its VersionSelect out of the header; it renders here, above the menu.
 ---
 
-<div class="sidebar-version">
+<div class='sidebar-version'>
   <VersionSelect />
 </div>
 <Sidebar />
@@ -39,7 +39,10 @@ import VersionSelect from 'starlight-versions/components/VersionSelect.astro';
     if (sidebar && menuButton) {
       menuButton.setAttribute('aria-expanded', 'false');
       sidebar.addEventListener('toggle', (event) => {
-        menuButton.setAttribute('aria-expanded', String((event as ToggleEvent).newState === 'open'));
+        menuButton.setAttribute(
+          'aria-expanded',
+          String((event as ToggleEvent).newState === 'open'),
+        );
       });
     }
   }
