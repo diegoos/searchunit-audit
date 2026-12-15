@@ -7,20 +7,18 @@ import VersionSelect from 'starlight-versions/components/VersionSelect.astro';
 const { hasSidebar } = Astro.locals.starlightRoute;
 ---
 
-<div class="site-title-group">
+<div class='site-title-group'>
   <SiteTitle />
-  <span class="docs-badge">Docs</span>
-  <span class="header-divider" aria-hidden="true"></span>
-  <div class="language-select">
+  <span class='docs-badge'>Docs</span>
+  <span class='header-divider' aria-hidden='true'></span>
+  <div class='language-select'>
     <LanguageSelect />
   </div>
-  {
-    !hasSidebar && (
-      <div class="sidebar-version splash-version">
-        <VersionSelect />
-      </div>
-    )
-  }
+  {!hasSidebar && (
+    <div class='sidebar-version splash-version'>
+      <VersionSelect />
+    </div>
+  )}
 </div>
 
 <style>

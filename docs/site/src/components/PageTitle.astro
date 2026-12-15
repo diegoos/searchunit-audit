@@ -5,7 +5,7 @@ import PageTitleWithActions from 'starlight-page-actions/overrides/PageTitle.ast
 import VersionNotice from 'starlight-versions/components/VersionNotice.astro';
 ---
 
-<div class="page-title-row">
+<div class='page-title-row'>
   <PageTitleWithActions />
 </div>
 <VersionNotice />
@@ -28,20 +28,27 @@ import VersionNotice from 'starlight-versions/components/VersionNotice.astro';
   for (const dropdown of document.querySelectorAll<HTMLElement>('.page-title-row .dropdown')) {
     const toggle = dropdown.querySelector<HTMLButtonElement>('#dropdown-toggle');
     const menu = dropdown.querySelector<HTMLElement>('#dropdown-menu');
-    if (!toggle || !menu) continue;
+    if (!toggle || !menu) {
+      continue;
+    }
 
-    const sync = () => toggle.setAttribute('aria-expanded', String(menu.classList.contains('show')));
+    const sync = () =>
+      toggle.setAttribute('aria-expanded', String(menu.classList.contains('show')));
     new MutationObserver(sync).observe(menu, { attributes: true, attributeFilter: ['class'] });
     sync();
 
     dropdown.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape' || !menu.classList.contains('show')) return;
+      if (event.key !== 'Escape' || !menu.classList.contains('show')) {
+        return;
+      }
       menu.classList.remove('show');
       toggle.focus();
     });
 
     dropdown.addEventListener('focusout', (event) => {
-      if (!dropdown.contains(event.relatedTarget as Node | null)) menu.classList.remove('show');
+      if (!dropdown.contains(event.relatedTarget as Node | null)) {
+        menu.classList.remove('show');
+      }
     });
   }
 </script>

@@ -30,13 +30,21 @@ import VersionSearch from 'starlight-versions/components/VersionSearch.astro';
 
     const sync = () => {
       const input = siteSearch.querySelector('input');
-      if (input && input.getAttribute('aria-label') !== label) input.setAttribute('aria-label', label);
+      if (input && input.getAttribute('aria-label') !== label) {
+        input.setAttribute('aria-label', label);
+      }
 
       const count = siteSearch.querySelector('.pagefind-ui__message')?.textContent?.trim() ?? '';
-      if (status.textContent !== count) status.textContent = count;
+      if (status.textContent !== count) {
+        status.textContent = count;
+      }
     };
 
-    new MutationObserver(sync).observe(siteSearch, { childList: true, subtree: true, characterData: true });
+    new MutationObserver(sync).observe(siteSearch, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
     sync();
   }
 </script>

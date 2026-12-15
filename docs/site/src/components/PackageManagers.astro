@@ -12,19 +12,17 @@ const managers = (['npm', 'pnpm', 'yarn', 'bun'] as const).map((name) => [name, 
 ---
 
 <Tabs syncKey='package-manager'>
-  {
-    managers.map(([label, code]) => (
-      <TabItem label={label}>
-        <Code code={code} lang='bash' />
-      </TabItem>
-    ))
-  }
+  {managers.map(([label, code]) => (
+    <TabItem label={label}>
+      <Code code={code} lang='bash' />
+    </TabItem>
+  ))}
 </Tabs>
 
 <script>
   // Starlight's tabs link each tab to its panel with href but omit aria-controls.
   for (const tab of document.querySelectorAll<HTMLAnchorElement>(
-    'starlight-tabs [role="tab"][href^="#"]'
+    'starlight-tabs [role="tab"][href^="#"]',
   )) {
     tab.setAttribute('aria-controls', tab.getAttribute('href')!.slice(1));
   }
