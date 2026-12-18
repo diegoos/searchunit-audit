@@ -12,7 +12,7 @@
   "workers_dev": false,
   "routes": [
     {
-      "pattern": "searchunit.io",
+      "pattern": "docs.searchunit.io",
       "custom_domain": true,
     },
   ],
