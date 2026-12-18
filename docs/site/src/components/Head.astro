@@ -1,0 +1,136 @@
+---
+import Default from '@astrojs/starlight/components/Head.astro';
+
+function buildBreadcrumbs(
+  pathname: string,
+  headline: string,
+  siteOrigin: string,
+  isPtBr: boolean,
+  is404: boolean,
+) {
+  const segmentLabels: Record<string, string> = isPtBr
+    ? { guides: 'Guias', reference: 'Referência' }
+    : { guides: 'Guides', reference: 'Reference' };
+  const items = [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: isPtBr ? 'Início' : 'Home',
+      item: isPtBr ? `${siteOrigin}/pt-br/about/` : `${siteOrigin}/about/`,
+    },
+  ];
+
+  if (is404) return items;
+
+  const parts = pathname
+    .replace(/^\/+|\/+$/g, '')
+    .split('/')
+    .filter(Boolean);
+  const contentParts = parts[0] === 'pt-br' ? parts.slice(1) : parts;
+  const isAbout = contentParts.length === 1 && contentParts[0] === 'about';
+
+  if (isAbout) return items;
+
+  let currentPath = parts[0] === 'pt-br' ? '/pt-br' : '';
+
+  for (let i = 0; i < contentParts.length; i++) {
+    const part = contentParts[i];
+    currentPath += `/${part}`;
+    const isLast = i === contentParts.length - 1;
+
+    items.push({
+      '@type': 'ListItem',
+      position: items.length + 1,
+      name: isLast ? headline : (segmentLabels[part] ?? part),
+      item: `${siteOrigin}${currentPath}/`,
+    });
+  }
+
+  return items;
+}
+
+const { starlightRoute } = Astro.locals;
+const pathname = Astro.url.pathname;
+const siteOrigin = Astro.site?.origin ?? 'https://docs.searchunit.io';
+const entry = starlightRoute.entry;
+const lang = starlightRoute.lang || 'en';
+const isPtBr = lang.toLowerCase() === 'pt-br';
+const isArchived = /^\/(?:pt-br\/)?\d+\.\d+\.\d+(?:\/|$)/.test(pathname);
+const is404 = pathname.endsWith('/404/') || pathname === '/404' || entry.id === '404';
+const canonicalUrl = new URL(pathname, siteOrigin).href;
+const mdPath = `${pathname.replace(/\/$/, '') || '/about'}.md`;
+const mdUrl = new URL(mdPath, siteOrigin).href;
+const dateModified = (starlightRoute.lastUpdated ?? new Date()).toISOString().slice(0, 10);
+const datePublished = dateModified < '2026-01-01' ? dateModified : '2026-01-01';
+const headline = entry.data.title;
+const description = entry.data.description ?? '';
+const orgRef = { '@id': 'https://searchunit.io/#organization' };
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      ...orgRef,
+      name: 'SearchUnit',
+      description: 'Local SEO and GEO page-audit CLI tool for static HTML analysis.',
+      url: 'https://searchunit.io',
+      logo: `${siteOrigin}/web-app-manifest-512x512.png`,
+      sameAs: ['https://github.com/diegoos/searchunit-audit'],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${siteOrigin}/#website`,
+      name: 'SearchUnit CLI Documentation',
+      description: 'Documentation for SearchUnit CLI (@searchunit/cli).',
+      url: `${siteOrigin}/`,
+      inLanguage: lang,
+      publisher: orgRef,
+    },
+    {
+      '@type': 'TechArticle',
+      '@id': `${canonicalUrl}#article`,
+      url: canonicalUrl,
+      headline,
+      description,
+      image: `${siteOrigin}/social-1200.png`,
+      inLanguage: lang,
+      datePublished,
+      dateModified,
+      author: orgRef,
+      publisher: orgRef,
+      isPartOf: { '@id': `${siteOrigin}/#website` },
+      mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
+      speakable: {
+        '@type': 'SpeakableSpecification',
+        cssSelector: ['h1', '.sl-markdown-content > p:first-of-type'],
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${canonicalUrl}#breadcrumb`,
+      itemListElement: buildBreadcrumbs(pathname, headline, siteOrigin, isPtBr, is404),
+    },
+  ],
+};
+---
+
+<Default />
+{isArchived && <meta name='robots' content='noindex, follow' />}
+{!isArchived && !is404 && <meta name='robots' content='index, follow, max-image-preview:large' />}
+<meta name='author' content='SearchUnit' />
+{!is404 && (
+  <>
+    <meta property='article:published_time' content={datePublished} />
+    <meta property='article:modified_time' content={dateModified} />
+    <link rel='alternate' type='text/markdown' href={mdUrl} />
+    <meta name='agent:endpoint' content={`${siteOrigin}/.well-known/search?q={query}`} />
+    <meta name='agent:method' content='GET' />
+    <meta
+      name='agent:instructions'
+      content='Search SearchUnit CLI documentation. Returns matching pages as Markdown with links to full .md documents.'
+    />
+    <meta name='agent:documentation' content={`${siteOrigin}/llms.txt`} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+  </>
+)}
