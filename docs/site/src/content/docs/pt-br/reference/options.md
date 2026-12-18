@@ -1,6 +1,11 @@
 ---
 title: Opções
-description: Cada flag de linha de comando que o SearchUnit CLI lê, com o padrão e a faixa.
+description:
+  Referência de cada flag de linha de comando suportada pelo SearchUnit CLI, incluindo valores
+  padrão, faixas válidas, formatos de saída e --fail-on.
+head:
+  - tag: title
+    content: Flags e Opções de Linha de Comando | SearchUnit
 sidebar:
   order: 2
 ---

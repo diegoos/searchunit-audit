@@ -1,7 +1,11 @@
 ---
 title: How it works
 description:
-  What SearchUnit fetches for one page, how it reads the HTML, and which URLs it adds as evidence.
+  Understand what SearchUnit CLI fetches for one audited page, how it parses static HTML for SEO and
+  GEO, and which context URLs it records as evidence.
+head:
+  - tag: title
+    content: How SearchUnit CLI Audits Static HTML | SearchUnit
 sidebar:
   order: 1
 ---

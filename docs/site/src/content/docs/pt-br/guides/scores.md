@@ -1,8 +1,11 @@
 ---
 title: Pontuações
 description:
-  Como funcionam a pontuação geral, os cinco componentes, as pontuações por tipo, os bloqueadores e
-  os achados.
+  Como o SearchUnit CLI calcula a nota geral, os cinco componentes ponderados de SEO e GEO, notas
+  por tipo, bloqueadores críticos, confiança e achados.
+head:
+  - tag: title
+    content: Metodologia de Pontuação SEO e GEO | SearchUnit
 sidebar:
   order: 2
 ---

@@ -1,15 +1,24 @@
 ---
 title: Sobre
 description:
-  O que o SearchUnit CLI audita, como as fontes de dados opcionais funcionam e por onde seguir.
+  Audite uma URL pública ou página em localhost para SEO e GEO usando HTML estático, pontuações
+  ponderadas, Core Web Vitals e sem precisar de conta.
+head:
+  - tag: title
+    content: SearchUnit CLI — Auditoria Local de SEO e GEO via CLI
 ---
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
 import ProductIcon from '../../../components/ProductIcon.astro';
 
-Com a CLI do SearchUnit, você audita uma página web pela linha de comando e descobre se ela está
-pronta para SEO e GEO. A CLI busca a página, lê o HTML estático e mostra as pontuações e os achados.
-Nada disso depende do JavaScript da página, e você não precisa criar conta.
+O SearchUnit CLI (`@searchunit/cli`) é uma ferramenta local de linha de comando que audita uma
+página web para SEO e Generative Engine Optimization (GEO). Ele busca a página por HTTP estático,
+analisa o HTML que rastreadores de busca e de IA recebem sem executar JavaScript da página e exibe
+uma pontuação de 0 a 100 junto com achados determinísticos. Cinco componentes ponderados compõem a
+nota geral: AI citability (31,25%), Content quality / E-E-A-T (25%), Technical foundations (18,75%),
+Structured data (12,5%) e Platform optimization (12,5%). Cada execução analisa uma única página com
+limite padrão de 2 MiB (`--max-bytes` aceita de 1 KiB a 32 MiB), roda em Node.js 22.19.0 ou mais
+recente e não exige conta.
 
 <CardGrid>
   <Card title="Uma página por execução">
@@ -37,6 +46,31 @@ Nada disso depende do JavaScript da página, e você não precisa criar conta.
 
   </Card>
 </CardGrid>
+
+## Perguntas frequentes
+
+### O que o SearchUnit CLI mede em uma página?
+
+O SearchUnit CLI avalia HTML estático, cabeçalhos HTTP, `robots.txt`, sitemaps, `llms.txt`, dados
+estruturados JSON-LD, metadados, profundidade de conteúdo e acesso de rastreadores de IA em cinco
+componentes ponderados: AI citability (31,25%), Content quality (25%), Technical foundations
+(18,75%), Structured data (12,5%) e Platform optimization (12,5%). Ao executar `audit` com
+`--agent`, `--format json` ou saída `.json`, renderização opcional do Chrome e laboratório
+Lighthouse rodam em paralelo à análise estática.
+
+### O SearchUnit CLI exige conta ou chaves de API?
+
+Nenhuma conta é necessária para rodar `audit`, `geo-check`, `seo-check` ou qualquer comando de
+verificação. Chaves de API são opcionais: defina `CRUX_API_KEY` para adicionar Core Web Vitals de
+campo via Chrome UX Report, ou configure `GSC_ACCESS_TOKEN` ou `GSC_CREDENTIALS` para o comando
+separado `gsc`.
+
+### É possível auditar um servidor de desenvolvimento em localhost?
+
+Sim. Passar uma URL de loopback como `http://localhost:3000` ou `localhost:5173` restringe o acesso
+HTTP local exatamente a esse host e porta, mantendo outros endereços privados bloqueados. Auditorias
+em loopback tratam a página como contexto seguro sem contar HSTS, omitem consultas ao CrUX e geram
+achados de prontidão HTTPS para indicar o que ajustar antes do deploy em produção.
 
 ## Próximos passos
 

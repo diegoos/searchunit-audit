@@ -1,6 +1,11 @@
 ---
 title: Servidor de desenvolvimento local
-description: Audite uma página em localhost antes de publicar e leia os achados de prontidão HTTPS.
+description:
+  Audite uma página rodando em localhost antes do deploy em produção, mantenha redes privadas
+  bloqueadas e leia os achados de prontidão HTTPS.
+head:
+  - tag: title
+    content: Auditar Servidor Localhost | SearchUnit CLI Docs
 sidebar:
   order: 3
 ---

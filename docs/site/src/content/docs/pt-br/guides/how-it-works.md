@@ -1,7 +1,11 @@
 ---
 title: Como funciona
 description:
-  O que o SearchUnit busca para uma página, como lê o HTML e quais URLs adiciona como evidência.
+  Entenda o que o SearchUnit CLI busca para uma página auditada, como interpreta o HTML estático
+  para SEO e GEO e quais URLs registra como evidência.
+head:
+  - tag: title
+    content: Como o SearchUnit CLI Audita HTML | SearchUnit CLI
 sidebar:
   order: 1
 ---

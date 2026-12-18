@@ -1,6 +1,11 @@
 ---
 title: Commands
-description: Every SearchUnit CLI command, its alias, and what it prints.
+description:
+  Complete reference of every SearchUnit CLI command, alias, required argument, and output format
+  for auditing pages, crawlers, schemas, and Search Console.
+head:
+  - tag: title
+    content: CLI Commands and Aliases Reference | SearchUnit CLI
 sidebar:
   order: 1
 ---

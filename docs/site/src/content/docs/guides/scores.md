@@ -1,7 +1,11 @@
 ---
 title: Scores
 description:
-  How the overall score, the five components, the kind scores, blockers, and findings work.
+  How SearchUnit CLI computes the overall score, five weighted SEO/GEO components, kind scores,
+  critical blockers, confidence levels, and audit findings.
+head:
+  - tag: title
+    content: SEO and GEO Scoring Methodology | SearchUnit CLI Docs
 sidebar:
   order: 2
 ---

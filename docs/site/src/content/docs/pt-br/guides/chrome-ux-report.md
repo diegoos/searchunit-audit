@@ -1,8 +1,11 @@
 ---
 title: Chrome UX Report
 description:
-  Adicione uma chave da API do CrUX para incluir Core Web Vitals de campo na pontuação de
-  fundamentos técnicos.
+  Adicione uma chave da API do CrUX para incluir Core Web Vitals reais de campo (LCP, INP e CLS) na
+  pontuação de fundamentos técnicos do SearchUnit CLI.
+head:
+  - tag: title
+    content: Chrome UX Report (CrUX) em Campo | SearchUnit CLI
 sidebar:
   order: 6
 ---

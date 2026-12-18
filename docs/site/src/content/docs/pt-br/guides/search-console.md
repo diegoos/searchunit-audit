@@ -1,8 +1,11 @@
 ---
 title: Search Console
 description:
-  Leia dados do Google Search Console de uma URL com o comando gsc, usando uma conta de serviço ou
-  um token de acesso.
+  Leia dados de inspeção e desempenho do Google Search Console para uma URL com o comando gsc,
+  usando conta de serviço JSON ou token de acesso.
+head:
+  - tag: title
+    content: Guia do Google Search Console (gsc) | SearchUnit
 sidebar:
   order: 5
 ---

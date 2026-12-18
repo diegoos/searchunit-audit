@@ -1,7 +1,11 @@
 ---
 title: Audit skill
 description:
-  Run the searchunit-audit agent skill, which calls this CLI and writes a diagnosis with a fix plan.
+  Run the searchunit-audit agent skill, which calls SearchUnit CLI and turns payload findings into a
+  prioritized SEO and GEO diagnosis and fix plan.
+head:
+  - tag: title
+    content: Using the searchunit-audit Agent Skill | SearchUnit
 sidebar:
   order: 8
 ---

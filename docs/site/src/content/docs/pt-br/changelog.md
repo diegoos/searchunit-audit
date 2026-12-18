@@ -1,6 +1,11 @@
 ---
 title: Changelog
-description: Notas de versão do SearchUnit CLI.
+description:
+  Notas de versão e histórico de mudanças do SearchUnit CLI, cobrindo verificações de SEO e GEO,
+  ajustes de pontuação e correções de segurança.
+head:
+  - tag: title
+    content: Changelog e Notas de Versão | SearchUnit CLI Docs
 ---
 
 As versões obedecem ao Semantic Versioning. As notas ficam em Unreleased até que `package.json`

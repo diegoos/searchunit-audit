@@ -1,14 +1,24 @@
 ---
 title: About
-description: What SearchUnit CLI audits, how the optional data sources work, and where to go next.
+description:
+  Audit one public URL or localhost page for SEO and GEO readiness from static HTML, with weighted
+  scores, Core Web Vitals, and zero account required.
+head:
+  - tag: title
+    content: SearchUnit CLI — Local SEO and GEO Page-Audit Tool
 ---
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
 import ProductIcon from '../../components/ProductIcon.astro';
 
-SearchUnit CLI audits one web page for SEO and GEO readiness from the command line. It fetches the
-page, reads the static HTML, and prints scores and findings. The scores do not depend on page
-JavaScript, and you need no account.
+SearchUnit CLI (`@searchunit/cli`) is a local command-line tool that audits one web page for SEO and
+Generative Engine Optimization (GEO) readiness. It fetches the target page over static HTTP,
+inspects the HTML that search and AI crawlers receive without executing page JavaScript, and prints
+a score from 0 to 100 along with deterministic findings. Five weighted components drive the overall
+score: AI citability (31.25%), Content quality / E-E-A-T (25%), Technical foundations (18.75%),
+Structured data (12.5%), and Platform optimization (12.5%). Every run targets one page with a
+default 2 MiB response cap (`--max-bytes` allows 1 KiB to 32 MiB), runs on Node.js 22.19.0 or newer,
+and requires no account or hosted service.
 
 <CardGrid>
   <Card title="One page per run">
@@ -38,6 +48,30 @@ JavaScript, and you need no account.
 
   </Card>
 </CardGrid>
+
+## Frequently asked questions
+
+### What does SearchUnit CLI measure on a single page?
+
+SearchUnit CLI evaluates static HTML, HTTP headers, `robots.txt`, sitemaps, `llms.txt`, JSON-LD
+structured data, metadata, content depth, and AI crawler access across five weighted components: AI
+citability (31.25%), Content quality (25%), Technical foundations (18.75%), Structured data (12.5%),
+and Platform optimization (12.5%). When you run `audit` with `--agent`, `--format json`, or a
+`.json` output path, optional Chrome rendering and Lighthouse lab checks run alongside static
+analysis.
+
+### Does SearchUnit CLI require an account or API keys?
+
+No account is required to run `audit`, `geo-check`, `seo-check`, or any standalone check command.
+API keys are optional: set `CRUX_API_KEY` to add Chrome UX Report field Core Web Vitals, or
+configure `GSC_ACCESS_TOKEN` or `GSC_CREDENTIALS` for the separate `gsc` command.
+
+### Can SearchUnit CLI audit a localhost dev server?
+
+Yes. Passing a loopback URL such as `http://localhost:3000` or `localhost:5173` scopes local HTTP
+access strictly to that host and port while keeping other private network addresses blocked.
+Loopback audits treat the page as a secure context without counting HSTS, omit CrUX field lookups,
+and include HTTPS readiness findings to flag what must change before production deployment.
 
 ## Next steps
 

@@ -1,8 +1,11 @@
 ---
 title: CI e --fail-on
 description:
-  Use --fail-on para fazer uma verificação do SearchUnit sair com código 1 em um script ou em um job
-  de CI.
+  Use --fail-on em scripts e pipelines de CI para encerrar com código 1 diante de bloqueadores
+  críticos ou achados de discovery em audit, geo-check e seo-check.
+head:
+  - tag: title
+    content: Integração com CI e --fail-on | SearchUnit CLI
 sidebar:
   order: 7
 ---

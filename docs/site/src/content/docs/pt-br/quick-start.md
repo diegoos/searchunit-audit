@@ -1,8 +1,11 @@
 ---
 title: Início rápido
 description:
-  Execute sua primeira auditoria em uma URL pública ou em um servidor de desenvolvimento em
-  localhost, e salve um relatório.
+  Execute sua primeira auditoria de SEO e GEO em uma URL pública ou servidor em localhost, entenda
+  as pontuações e salve um relatório JSON ou Markdown.
+head:
+  - tag: title
+    content: 'Início Rápido: Sua Primeira Auditoria | SearchUnit'
 ---
 
 ## Auditar uma URL pública

@@ -1,6 +1,11 @@
 ---
 title: Config
-description: Keys, files, and environment variables for .searchunit.yaml and $HOME/.searchunit.yaml.
+description:
+  Configuration keys, precedence rules, and environment variables for .searchunit.yaml and home-only
+  secrets in $HOME/.searchunit.yaml for SearchUnit CLI.
+head:
+  - tag: title
+    content: YAML Config and Environment Variables | SearchUnit
 sidebar:
   order: 3
 ---

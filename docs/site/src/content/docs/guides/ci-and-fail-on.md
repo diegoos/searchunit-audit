@@ -1,6 +1,11 @@
 ---
 title: CI and --fail-on
-description: Use --fail-on to make a SearchUnit check exit 1 in a script or a CI job.
+description:
+  Use --fail-on in scripts and CI pipelines to exit with code 1 on critical SEO/GEO blockers or
+  discovery findings across audit, geo-check, and seo-check.
+head:
+  - tag: title
+    content: CI Integration and --fail-on Gating | SearchUnit CLI
 sidebar:
   order: 7
 ---

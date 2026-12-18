@@ -1,6 +1,11 @@
 ---
 title: Comandos
-description: Cada comando do SearchUnit CLI, seu alias e o que ele imprime.
+description:
+  Referência completa dos comandos do SearchUnit CLI, aliases, argumentos obrigatórios e formatos de
+  saída para auditorias de página, crawlers e schema.
+head:
+  - tag: title
+    content: Referência de Comandos e Aliases | SearchUnit CLI
 sidebar:
   order: 1
 ---

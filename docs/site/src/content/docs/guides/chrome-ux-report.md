@@ -1,6 +1,11 @@
 ---
 title: Chrome UX Report
-description: Add a CrUX API key to include field Core Web Vitals in the technical foundations score.
+description:
+  Add a CrUX API key to include real-world field Core Web Vitals (LCP, INP, CLS) in SearchUnit CLI
+  technical foundations scoring and audit reports.
+head:
+  - tag: title
+    content: Chrome UX Report (CrUX) Field Data | SearchUnit CLI
 sidebar:
   order: 6
 ---

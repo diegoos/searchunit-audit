@@ -1,6 +1,11 @@
 ---
 title: Payload
-description: The JSON payload that audit, geo-check, and seo-check write, and its main fields.
+description:
+  Schema reference for the JSON payload written by SearchUnit CLI audit, geo-check, and seo-check
+  commands, including scores, blockers, and findings fields.
+head:
+  - tag: title
+    content: JSON Output Payload Schema Reference | SearchUnit CLI
 sidebar:
   order: 4
 ---

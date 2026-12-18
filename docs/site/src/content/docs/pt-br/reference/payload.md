@@ -1,6 +1,11 @@
 ---
 title: Payload
-description: O payload JSON que audit, geo-check e seo-check gravam, e seus principais campos.
+description:
+  Referência do schema do payload JSON gerado pelos comandos audit, geo-check e seo-check do
+  SearchUnit CLI, com notas, bloqueadores e achados.
+head:
+  - tag: title
+    content: Schema do Payload JSON de Saída | SearchUnit CLI
 sidebar:
   order: 4
 ---

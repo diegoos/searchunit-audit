@@ -1,6 +1,11 @@
 ---
 title: Changelog
-description: Release notes for SearchUnit CLI.
+description:
+  Release notes and version history for SearchUnit CLI, covering new SEO and GEO checks, scoring
+  updates, security fixes, and breaking changes.
+head:
+  - tag: title
+    content: Release Notes and Changelog | SearchUnit CLI Reference
 ---
 
 Versions follow Semantic Versioning. Notes stay under Unreleased until `package.json` `version`

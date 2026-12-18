@@ -1,6 +1,11 @@
 ---
 title: Quick start
-description: Run your first audit on a public URL or a localhost dev server, and save a report.
+description:
+  Run your first SEO and GEO page audit on a public URL or a localhost dev server, read the scores
+  and findings, and save a JSON or Markdown report.
+head:
+  - tag: title
+    content: 'Quick Start Guide: Run Your First Audit | SearchUnit'
 ---
 
 ## Audit a public URL

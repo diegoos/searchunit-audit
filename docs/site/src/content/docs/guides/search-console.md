@@ -1,8 +1,11 @@
 ---
 title: Search Console
 description:
-  Read Google Search Console data for one URL with the gsc command, using a service account or an
-  access token.
+  Read Google Search Console inspection and performance data for one URL with the gsc command, using
+  either a service account JSON file or an access token.
+head:
+  - tag: title
+    content: Google Search Console (gsc) Guide | SearchUnit CLI
 sidebar:
   order: 5
 ---

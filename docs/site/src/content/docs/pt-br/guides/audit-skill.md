@@ -1,8 +1,11 @@
 ---
 title: Skill de auditoria
 description:
-  Execute a skill de agente searchunit-audit, que chama esta CLI e escreve um diagnóstico com um
-  plano de correção.
+  Execute a skill de agente searchunit-audit, que chama o SearchUnit CLI e transforma os achados em
+  um diagnóstico priorizado de SEO e GEO com plano de correção.
+head:
+  - tag: title
+    content: Usando a Skill searchunit-audit | SearchUnit CLI
 sidebar:
   order: 8
 ---

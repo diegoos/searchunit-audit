@@ -1,6 +1,11 @@
 ---
 title: Local dev server
-description: Audit a page on localhost before you deploy, and read the HTTPS readiness findings.
+description:
+  Audit a page running on localhost before production deploy, keep private networks blocked, and
+  read the HTTPS readiness findings emitted by SearchUnit CLI.
+head:
+  - tag: title
+    content: Audit a Localhost Dev Server Safely | SearchUnit CLI
 sidebar:
   order: 3
 ---

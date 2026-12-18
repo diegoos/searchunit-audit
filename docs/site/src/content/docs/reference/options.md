@@ -1,6 +1,11 @@
 ---
 title: Options
-description: Every command-line flag that SearchUnit CLI reads, with its default and range.
+description:
+  Reference of every command-line flag supported by SearchUnit CLI, including defaults, valid
+  ranges, output format options, and --fail-on behavior.
+head:
+  - tag: title
+    content: Command-Line Flags and Options | SearchUnit CLI Docs
 sidebar:
   order: 2
 ---

@@ -1,7 +1,11 @@
 ---
 title: Config
 description:
-  Chaves, arquivos e variáveis de ambiente para .searchunit.yaml e $HOME/.searchunit.yaml.
+  Chaves de configuração, regras de precedência e variáveis de ambiente para .searchunit.yaml e
+  segredos em $HOME/.searchunit.yaml no SearchUnit CLI.
+head:
+  - tag: title
+    content: Configuração YAML e Variáveis | SearchUnit CLI
 sidebar:
   order: 3
 ---
