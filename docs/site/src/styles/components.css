@@ -3,9 +3,11 @@
  * Unlayered, so these win over Starlight's @layer starlight.* rules.
  */
 
-/* Header: flat fill with one 1px rule. */
+/* Header: translucent canvas with backdrop blur and hairline rule, matching site DESIGN.md. */
 header.header {
-  background-color: var(--sl-color-bg-nav);
+  background-color: color-mix(in oklab, var(--su-canvas) 82%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
   border-bottom: 1px solid var(--sl-color-hairline);
 }
 
@@ -22,18 +24,33 @@ button.sl-menu-button:hover {
 
 /* Focus ring for the controls in this file. Each selector keeps its own specificity. */
 button.sl-menu-button:focus-visible,
-button[data-open-modal]:focus-visible,
+header.header site-search button[data-open-modal]:focus-visible,
+header.header .social-icons a:focus-visible,
 .sidebar-version starlight-version-select select:focus-visible,
 .sidebar-content a:focus-visible,
 .right-sidebar-panel nav a:focus-visible,
 mobile-starlight-toc .dropdown a:focus-visible,
-.page-title-row .action-button:focus-visible,
-.page-title-row .dropdown-item:focus-visible,
+main .page-title-row .action-button:focus-visible,
+main .page-title-row .dropdown-item:focus-visible,
 .language-select select:focus-visible,
+starlight-tabs [role='tablist'] [role='tab']:focus-visible,
+.expressive-code .copy button:focus-visible,
 .pagination-links a:focus-visible,
 .expressive-code pre:focus-visible {
   outline: 2px solid var(--sl-color-text-accent);
   outline-offset: 2px;
+}
+
+header.header .social-icons a {
+  border-radius: var(--su-radius-md);
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+header.header .social-icons a:hover {
+  color: var(--sl-color-gray-1);
+  background-color: var(--sl-color-gray-6);
 }
 
 /* Page frame: the header row, sidebar, content, and TOC share one centered width (--su-page-max). */
@@ -88,24 +105,27 @@ mobile-starlight-toc .dropdown a:focus-visible,
   }
 
   /* Control borders use gray-4 (3.5:1 or more on the page and on the control fill, WCAG 1.4.11). starlight-versions' unlayered
-   * VersionSearch rules set the same properties, so the selector carries the site-search element to win. */
-  site-search button[data-open-modal] {
+   * VersionSearch rules carry a scoped [data-astro-cid-*] attribute, so include header.header site-search to win. */
+  header.header site-search button[data-open-modal] {
     height: 2.25rem;
     max-width: 22rem;
     padding-inline: 0.75rem 0.5rem;
     border-radius: 9999px;
     border-color: var(--sl-color-gray-4);
-    background-color: var(--su-surface-mid);
+    background-color: var(--su-surface-elevated);
+    box-shadow: var(--su-shadow-sm);
     font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
   }
 
-  /* VersionSearch darkens the hover border to gray-2. Keep gray-4 on hover too. */
-  site-search button[data-open-modal]:hover {
-    border-color: var(--sl-color-gray-4);
+  /* Brighten border and label on hover while keeping >=3.5:1 contrast. */
+  header.header site-search button[data-open-modal]:hover {
+    border-color: var(--sl-color-gray-2);
+    color: var(--sl-color-gray-1);
   }
 
   /* Shortcut: two keycap chips (⌘ and K). The outer kbd is only the wrapper, so it keeps Starlight's display classes. */
-  site-search button[data-open-modal] > kbd {
+  header.header site-search button[data-open-modal] > kbd {
     gap: 0.25rem;
     padding: 0;
     border: 0;
@@ -114,7 +134,7 @@ mobile-starlight-toc .dropdown a:focus-visible,
     box-shadow: none;
   }
 
-  site-search button[data-open-modal] kbd kbd {
+  header.header site-search button[data-open-modal] kbd kbd {
     min-width: 1.5rem;
     padding: 0.125rem 0.375rem;
     border: 0;
@@ -181,6 +201,13 @@ mobile-starlight-toc .dropdown a:focus-visible,
 /* The language select lives next to the logo (SiteTitle); hide Starlight's copy in the right group. */
 .right-group > starlight-lang-select {
   display: none;
+}
+
+/* Search modal: elevated surface + shadow-md matching DESIGN.md floating panels. */
+header.header site-search dialog {
+  border-color: var(--sl-color-gray-4);
+  background-color: var(--su-surface-elevated);
+  box-shadow: var(--su-shadow-md);
 }
 
 /* Pagefind placeholder: Pagefind dims it to 20% opacity (1.7:1 on dark). Use the text tone at full opacity. */
@@ -268,7 +295,7 @@ button > kbd {
 .sidebar-content a[aria-current='page'] {
   font-weight: 600;
   color: var(--su-nav-active);
-  background-color: var(--sl-color-gray-6);
+  background-color: var(--su-nav-active-bg);
 }
 
 .sidebar-content a[aria-current='page']::before {
@@ -278,7 +305,7 @@ button > kbd {
   inset-inline-start: calc(-0.5rem - 1px);
   width: 2px;
   border-radius: 2px;
-  background-color: var(--sl-color-text-accent);
+  background-color: var(--su-primary);
 }
 
 .sidebar-content .caret {
@@ -378,9 +405,9 @@ mobile-starlight-toc .dropdown a:hover {
 
 .right-sidebar-panel nav a[aria-current='true'],
 mobile-starlight-toc .dropdown a[aria-current='true'] {
-  color: var(--sl-color-text-accent);
+  color: var(--su-nav-active);
   font-weight: 500;
-  background-color: var(--sl-color-gray-6);
+  background-color: var(--su-nav-active-bg);
 }
 
 .right-sidebar-panel nav a[aria-current='true']::before,
@@ -391,7 +418,7 @@ mobile-starlight-toc .dropdown a[aria-current='true']::before {
   inset-inline-start: -1px;
   width: 2px;
   border-radius: 2px;
-  background-color: var(--sl-color-text-accent);
+  background-color: var(--su-primary);
 }
 
 /* Mobile "On this page" control: a button-like toggle, so its border meets the 3:1 control rule. */
@@ -426,27 +453,27 @@ mobile-starlight-toc .dropdown a[aria-current='true']::after {
 }
 
 .starlight-aside--note {
-  --su-aside: var(--su-note);
+  --su-aside: var(--su-primary);
   --su-aside-fill: var(--su-note-fill);
-  --su-aside-text: var(--su-note-text);
+  --su-aside-text: var(--su-accent);
 }
 
 .starlight-aside--tip {
-  --su-aside: var(--su-tip);
+  --su-aside: var(--su-success-border);
   --su-aside-fill: var(--su-tip-fill);
-  --su-aside-text: var(--su-tip-text);
+  --su-aside-text: var(--su-success);
 }
 
 .starlight-aside--caution {
-  --su-aside: var(--su-caution);
+  --su-aside: var(--su-warning);
   --su-aside-fill: var(--su-caution-fill);
-  --su-aside-text: var(--su-caution-text);
+  --su-aside-text: var(--su-warning-text);
 }
 
 .starlight-aside--danger {
   --su-aside: var(--su-danger);
   --su-aside-fill: var(--su-danger-fill);
-  --su-aside-text: var(--su-danger-text);
+  --su-aside-text: var(--su-error);
 }
 
 .starlight-aside__title {
@@ -460,12 +487,13 @@ mobile-starlight-toc .dropdown a[aria-current='true']::after {
   margin-top: 0.75rem;
 }
 
-/* Cards: quiet surface, 12px radius, icon tile above the title. */
+/* Cards: elevated surface, hairline-strong border, 16px radius, subtle shadow matching site .tool-card. */
 .card {
-  padding: 1.25rem;
-  border: 1px solid var(--sl-color-gray-4);
-  border-radius: var(--su-radius-lg);
-  background-color: var(--sl-color-gray-7);
+  padding: 1.5rem;
+  border: 1px solid var(--su-hairline-strong);
+  border-radius: var(--su-radius-xl);
+  background-color: var(--su-surface-elevated);
+  box-shadow: var(--su-shadow-sm);
 }
 
 .card .body {
@@ -489,9 +517,9 @@ mobile-starlight-toc .dropdown a[aria-current='true']::after {
 }
 
 /* Page actions (starlight-page-actions, position page-title): one row of text actions under the title, with 1px dividers.
- * The plugin's scoped rules carry an attribute selector, so these rules scope to .page-title-row to win on specificity.
+ * Include main so these rules win over the plugin's bundled scoped rules.
  * Text uses gray-3, which passes 4.5:1 on both surfaces. */
-.page-title-row .actions-container {
+main .page-title-row .actions-container {
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
@@ -501,19 +529,19 @@ mobile-starlight-toc .dropdown a[aria-current='true']::after {
   margin-inline-start: -0.5rem;
 }
 
-.page-title-row .dropdown-container {
+main .page-title-row .dropdown-container {
   flex-wrap: wrap;
   gap: 0.25rem 1rem;
 }
 
 /* Each item after the first gets a divider centered in the 1rem gap. */
-.page-title-row .actions-container > * + *,
-.page-title-row .dropdown-container > * + * {
+main .page-title-row .actions-container > * + *,
+main .page-title-row .dropdown-container > * + * {
   position: relative;
 }
 
-.page-title-row .actions-container > * + *::before,
-.page-title-row .dropdown-container > * + *::before {
+main .page-title-row .actions-container > * + *::before,
+main .page-title-row .dropdown-container > * + *::before {
   content: '';
   position: absolute;
   top: 50%;
@@ -525,7 +553,7 @@ mobile-starlight-toc .dropdown a[aria-current='true']::after {
 }
 
 /* Text action: 32px hit area, no fill and no border. Hover brightens the text and underlines it. */
-.page-title-row .action-button {
+main .page-title-row .action-button {
   height: 2rem;
   padding-inline: 0.5rem;
   border: 0;
@@ -538,21 +566,32 @@ mobile-starlight-toc .dropdown a[aria-current='true']::after {
   transition: color 150ms ease;
 }
 
-.page-title-row .action-button:hover {
+main .page-title-row .action-button:hover {
   color: var(--sl-color-gray-1);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.3em;
 }
 
-.page-title-row .action-button[aria-expanded='true'] {
+main .page-title-row .action-button[aria-expanded='true'] {
   color: var(--sl-color-gray-1);
+}
+
+main .page-title-row #dropdown-menu {
+  border: 1px solid var(--sl-color-gray-4);
+  border-radius: var(--su-radius-lg);
+  background-color: var(--su-surface-elevated);
+  box-shadow: var(--su-shadow-md);
+}
+
+main .page-title-row .dropdown-item:hover {
+  background-color: var(--sl-color-gray-6);
 }
 
 /* Forced colors drops background fills. The divider keeps a system-color border. */
 @media (forced-colors: active) {
-  .page-title-row .actions-container > * + *::before,
-  .page-title-row .dropdown-container > * + *::before {
+  main .page-title-row .actions-container > * + *::before,
+  main .page-title-row .dropdown-container > * + *::before {
     border-inline-start-color: CanvasText;
   }
 }
@@ -581,12 +620,15 @@ mobile-starlight-toc .dropdown a[aria-current='true']::after {
   overflow-wrap: break-word;
 }
 
-/* Tables: 32px above and below, so they do not sit on the text or the next tabs. */
+/* Tables: 32px above and below, elevated card styling with tabular numbers matching site .commands__card. */
 .sl-markdown-content table {
   margin-block: 2rem;
-  border: 1px solid var(--sl-color-hairline);
-  border-radius: var(--su-radius-lg);
+  border: 1px solid var(--su-hairline-strong);
+  border-radius: var(--su-radius-xl);
+  background-color: var(--su-surface-elevated);
+  box-shadow: var(--su-shadow-sm);
   font-size: var(--sl-text-sm);
+  font-variant-numeric: tabular-nums;
 }
 
 .sl-markdown-content th,
@@ -595,14 +637,26 @@ mobile-starlight-toc .dropdown a[aria-current='true']::after {
   border-bottom: 1px solid var(--sl-color-hairline);
 }
 
+.sl-markdown-content tbody tr {
+  transition: background-color 150ms ease;
+}
+
+.sl-markdown-content tbody tr:hover {
+  background-color: color-mix(in oklab, var(--su-text-primary) 2.5%, transparent);
+}
+
 .sl-markdown-content tr:last-child td {
   border-bottom: 0;
 }
 
 .sl-markdown-content th {
-  background-color: var(--sl-color-gray-6);
+  background-color: var(--su-surface-mid);
   font-weight: 600;
   color: var(--sl-color-gray-1);
+}
+
+.sl-markdown-content a:hover {
+  color: var(--su-accent-hover);
 }
 
 .sl-markdown-content blockquote {
@@ -629,24 +683,20 @@ mobile-starlight-toc .dropdown a[aria-current='true']::after {
   margin-top: 0.5rem;
 }
 
-/* Code blocks: 1px edge, a title bar on surface low over the technical body, soft shadow. */
+/* Code blocks: 1px outline edge, title bar on surface-mid over elevated code body, soft shadow. */
 .expressive-code {
   --ec-brdRad: var(--su-radius-lg);
   --ec-brdWd: 1px;
-  --ec-brdCol: var(--su-code-border);
-  --ec-codeBg: var(--su-code);
-  --ec-frm-edBg: var(--su-code);
-  --ec-frm-trmBg: var(--su-code);
-  --ec-frm-edTabBarBg: var(--su-surface-low);
-  --ec-frm-edActTabBg: var(--su-surface-low);
-  --ec-frm-trmTtbBg: var(--su-surface-low);
+  --ec-brdCol: var(--su-outline);
+  --ec-codeBg: var(--su-surface-elevated);
+  --ec-frm-edBg: var(--su-surface-elevated);
+  --ec-frm-trmBg: var(--su-surface-elevated);
+  --ec-frm-edTabBarBg: var(--su-surface-mid);
+  --ec-frm-edActTabBg: var(--su-surface-mid);
+  --ec-frm-trmTtbBg: var(--su-surface-mid);
   --ec-frm-edTabBarBrdBtmCol: transparent;
   --ec-frm-trmTtbBrdBtmCol: transparent;
-  --ec-frm-frameBoxShdCssVal: 0 1px 3px rgb(0 0 0 / 0.35);
-}
-
-:root[data-theme='light'] .expressive-code {
-  --ec-frm-frameBoxShdCssVal: 0 1px 3px rgb(0 0 0 / 0.12);
+  --ec-frm-frameBoxShdCssVal: var(--su-shadow-sm);
 }
 
 /* Heading anchor links: 24px wide at least (WCAG 2.5.8). Padding widens the target, and a matching negative
@@ -657,30 +707,41 @@ mobile-starlight-toc .dropdown a[aria-current='true']::after {
   padding-inline: var(--su-anchor-pad);
 }
 
-/* Tabs: hairline rail; the selected tab is a filled, top-rounded tab sitting on the rail. */
+/* Tabs: 3:1 control rail; the selected tab is a framed, top-rounded tab sitting on the rail. */
 starlight-tabs [role='tablist'] {
-  border-bottom: 2px solid var(--sl-color-hairline);
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--sl-color-gray-4);
 }
 
-starlight-tabs [role='tab'] {
-  margin-bottom: -2px;
-  padding: 0.5rem 1.25rem;
+starlight-tabs [role='tablist'] [role='tab'] {
+  position: relative;
+  min-height: 2.5rem;
+  margin-bottom: -1px;
+  padding: 0.5rem 1.125rem;
+  border: 1px solid transparent;
   border-bottom: 2px solid transparent;
   border-radius: var(--su-radius-md) var(--su-radius-md) 0 0;
   color: var(--sl-color-gray-3);
   transition:
     color 150ms ease,
-    background-color 150ms ease;
+    background-color 150ms ease,
+    border-color 150ms ease;
 }
 
-starlight-tabs [role='tab']:hover {
+starlight-tabs [role='tablist'] [role='tab']:hover {
   color: var(--sl-color-gray-1);
+  background-color: var(--su-surface-mid);
 }
 
-starlight-tabs [role='tab'][aria-selected='true'] {
+starlight-tabs [role='tablist'] [role='tab']:focus-visible {
+  z-index: 1;
+}
+
+starlight-tabs [role='tablist'] [role='tab'][aria-selected='true'] {
+  border-color: var(--sl-color-gray-4);
   border-bottom-color: var(--sl-color-text-accent);
-  background-color: var(--su-code);
-  color: var(--sl-color-white);
+  background-color: var(--su-surface-elevated);
+  color: var(--sl-color-gray-1);
   font-weight: 600;
 }
 
@@ -705,15 +766,15 @@ starlight-tabs [role='tabpanel'] > .expressive-code {
   flex: 0 1 45%;
   max-width: 45%;
   gap: 0.5rem;
-  padding: 0.625rem 0.875rem;
-  /* Link cards are controls: their border meets 3:1 (WCAG 1.4.11). */
+  padding: 0.75rem 1rem;
   border-color: var(--sl-color-gray-4);
-  border-radius: var(--su-radius-lg);
-  background-color: var(--sl-color-gray-7);
-  box-shadow: none;
+  border-radius: var(--su-radius-xl);
+  background-color: var(--su-surface-elevated);
+  box-shadow: var(--su-shadow-sm);
   transition:
     border-color 150ms ease,
-    background-color 150ms ease;
+    box-shadow 150ms ease,
+    transform 150ms ease;
 }
 
 .pagination-links a[rel='next'] {
@@ -722,7 +783,8 @@ starlight-tabs [role='tabpanel'] > .expressive-code {
 
 .pagination-links a:hover {
   border-color: var(--sl-color-text-accent);
-  background-color: var(--sl-color-gray-6);
+  box-shadow: var(--su-shadow-md);
+  transform: translateY(-2px);
 }
 
 .pagination-links a svg {
@@ -761,16 +823,22 @@ starlight-tabs [role='tabpanel'] > .expressive-code {
   }
 }
 
-/* Reduced motion: no color transitions on the sidebar, nav, controls, tabs, or pagination. */
+/* Reduced motion: no color or lift transitions on the sidebar, nav, controls, tabs, tables, or pagination. */
 @media (prefers-reduced-motion: reduce) {
+  header.header .social-icons a,
   .sidebar-content a,
-  .page-title-row .action-button,
-  .page-title-row .dropdown-item,
+  main .page-title-row .action-button,
+  main .page-title-row .dropdown-item,
+  .sl-markdown-content tbody tr,
   .pagination-links a,
   .right-sidebar-panel nav a,
   mobile-starlight-toc .dropdown a,
-  starlight-tabs [role='tab'] {
+  starlight-tabs [role='tablist'] [role='tab'] {
     transition: none;
+  }
+
+  .pagination-links a:hover {
+    transform: none;
   }
 }
 
