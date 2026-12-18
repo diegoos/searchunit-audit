@@ -175,6 +175,7 @@ header.header .social-icons a:hover {
  * at the current root font size. The TOC hides, and the content centers in the frame. */
 :root[data-compact-toc] {
   --__toc-width: 0rem;
+  --sl-mobile-toc-height: 0rem;
   --sl-content-margin-inline: auto;
 }
 
@@ -196,6 +197,16 @@ header.header .social-icons a:hover {
 
 .content-panel + .content-panel {
   padding-top: 0.75rem;
+}
+
+@media (max-width: 49.99rem) {
+  .content-panel:has(+ .content-panel) {
+    padding-top: 1rem;
+  }
+
+  main .page-title-row {
+    margin-top: 0;
+  }
 }
 
 /* The language select lives next to the logo (SiteTitle); hide Starlight's copy in the right group. */
@@ -750,10 +761,14 @@ starlight-tabs [role='tabpanel'] > .expressive-code {
   margin-top: 1.5rem;
 }
 
-/* Page end: 48px above the edit link, 32px of air under the pagination row. */
+/* Page end: 24px above the edit link (clearing Starlight's 3rem .meta margin), tight gap before footer links. */
 .content-panel footer {
-  margin-top: 3rem;
-  padding-bottom: 2rem;
+  margin-top: 1.5rem;
+  padding-bottom: 0.75rem;
+}
+
+.content-panel footer .meta {
+  margin-top: 0;
 }
 
 /* Pagination: compact link cards on one row. Each takes at most 45%, so the 10% gap sits between them.

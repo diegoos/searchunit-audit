@@ -96,6 +96,7 @@ export default defineConfig({
       },
       favicon: '/favicon.ico',
       components: {
+        Footer: './src/components/Footer.astro',
         Sidebar: './src/components/Sidebar.astro',
         SiteTitle: './src/components/SiteTitle.astro',
       },

@@ -1,15 +1,37 @@
 ---
-import SiteTitle from '@astrojs/starlight/components/SiteTitle.astro';
+import logoLight from '../assets/brand/logo.svg';
+import logoDark from '../assets/brand/logo-reverse.svg';
 import LanguageSelect from '@astrojs/starlight/components/LanguageSelect.astro';
 import VersionSelect from 'starlight-versions/components/VersionSelect.astro';
 
 // Splash pages (for example the archived root of a version) have no sidebar, so the version select sits here.
-const { hasSidebar } = Astro.locals.starlightRoute;
+const { hasSidebar, siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
+const docsHref = `${siteTitleHref.replace(/\/?$/, '/')}about/`;
 ---
 
 <div class='site-title-group'>
-  <SiteTitle />
-  <span class='docs-badge'>Docs</span>
+  <a href='https://searchunit.io/' class='site-title sl-flex'>
+    <img
+      class='light:sl-hidden print:hidden'
+      alt=''
+      src={logoDark.src}
+      width={logoDark.width}
+      height={logoDark.height}
+    />
+    <img
+      class='dark:sl-hidden print:block'
+      alt=''
+      src={logoLight.src}
+      width={logoLight.width}
+      height={logoLight.height}
+    />
+    <span class='sr-only' translate='no'>
+      {siteTitle}
+    </span>
+  </a>
+  <a class='docs-badge' href={docsHref}>
+    Docs
+  </a>
   <span class='header-divider' aria-hidden='true'></span>
   <div class='language-select'>
     <LanguageSelect />
@@ -29,18 +51,33 @@ const { hasSidebar } = Astro.locals.starlightRoute;
     min-width: 0;
   }
 
-  /* Mobile keeps the badge, divider, and language select out of the bar. The select stays in the menu drawer footer (Starlight default). */
-  .docs-badge,
+  .site-title {
+    align-items: center;
+    min-width: 0;
+    text-decoration: none;
+  }
+
+  .site-title img {
+    height: calc(var(--sl-nav-height) - 2 * var(--sl-nav-pad-y));
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: 0 50%;
+  }
+
+  /* Mobile keeps the divider and language select out of the bar. The select stays in the menu drawer footer (Starlight default). */
   .header-divider,
   .language-select {
     display: none;
   }
 
-  /* Outlined pill after the logo: small caps text in the muted tone, 1px border (3:1). */
+  /* Outlined pill link after the logo: small caps text in the muted tone, 1px border (3:1), 40px+ vertical hit area. */
   .docs-badge {
+    position: relative;
+    display: inline-flex;
     align-items: center;
     flex: none;
-    height: 1.25rem;
+    height: 1.375rem;
     padding-inline: 0.5rem;
     border: 1px solid var(--sl-color-gray-4);
     border-radius: 9999px;
@@ -49,7 +86,50 @@ const { hasSidebar } = Astro.locals.starlightRoute;
     font-weight: 600;
     letter-spacing: 0.08em;
     line-height: 1;
+    text-decoration: none;
     text-transform: uppercase;
+    transition:
+      border-color 150ms ease,
+      color 150ms ease,
+      background-color 150ms ease,
+      transform 150ms ease;
+  }
+
+  .docs-badge::after {
+    content: '';
+    position: absolute;
+    inset: -0.625rem -0.25rem;
+  }
+
+  .docs-badge:hover {
+    border-color: var(--sl-color-text-accent);
+    color: var(--sl-color-gray-1);
+    background-color: var(--su-surface-top);
+  }
+
+  .docs-badge:active {
+    transform: scale(0.96);
+  }
+
+  .docs-badge:focus-visible,
+  .site-title:focus-visible {
+    outline: 2px solid var(--sl-color-text-accent);
+    outline-offset: 2px;
+    border-radius: var(--su-radius-sm);
+  }
+
+  .docs-badge:focus-visible {
+    border-radius: 9999px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .docs-badge {
+      transition: none;
+    }
+
+    .docs-badge:active {
+      transform: none;
+    }
   }
 
   /* Vertical divider as a border, so forced-colors mode keeps it. */
@@ -92,10 +172,6 @@ const { hasSidebar } = Astro.locals.starlightRoute;
   }
 
   @media (min-width: 50rem) {
-    .docs-badge {
-      display: inline-flex;
-    }
-
     .header-divider {
       display: block;
     }
