@@ -106,10 +106,22 @@ export default defineConfig({
           attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png', sizes: '180x180' },
         },
         { tag: 'link', attrs: { rel: 'manifest', href: '/site.webmanifest' } },
-        { tag: 'meta', attrs: { name: 'theme-color', content: '#1B64BE' } },
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#4472C4' } },
         { tag: 'meta', attrs: { property: 'og:image', content: '/social-1200.png' } },
         { tag: 'meta', attrs: { name: 'twitter:image', content: '/social-1200.png' } },
         { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
+        {
+          tag: 'script',
+          attrs: {
+            async: true,
+            src: 'https://www.googletagmanager.com/gtm.js?id=GTM-M9D62PFH',
+          },
+        },
+        {
+          tag: 'script',
+          content:
+            "window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date());",
+        },
       ],
       customCss: [
         '@fontsource-variable/noto-sans/wght.css',
