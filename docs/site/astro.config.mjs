@@ -125,10 +125,7 @@ export default defineConfig({
         },
       ],
       customCss: [
-        '@fontsource-variable/noto-sans/wght.css',
-        '@fontsource-variable/noto-sans/wght-italic.css',
-        '@fontsource-variable/nunito/wght.css',
-        '@fontsource-variable/fira-code/wght.css',
+        './src/styles/fonts.css',
         './src/styles/theme.css',
         './src/styles/components.css',
       ],

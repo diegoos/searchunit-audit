@@ -122,8 +122,10 @@
   --su-radius-lg: 0.75rem;
   --su-radius-xl: 1rem;
 
-  --sl-font: 'Noto Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --sl-font-mono: 'Fira Code Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sl-font:
+    'Noto Sans Variable', 'Noto Sans Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sl-font-mono:
+    'Fira Code Variable', 'Fira Code Fallback', ui-monospace, SFMono-Regular, Menlo, monospace;
   --sl-line-height: 1.7;
   --sl-line-height-headings: 1.2;
   /* Gap between content blocks: 24px, the DESIGN.md lg step. Starlight reads this for every block. */
@@ -146,7 +148,7 @@
 }
 
 :is(h1, h2, h3, h4, .site-title) {
-  font-family: 'Nunito Variable', var(--sl-font), sans-serif;
+  font-family: 'Nunito Variable', 'Nunito Fallback', var(--sl-font), sans-serif;
   font-weight: 600;
 }
 

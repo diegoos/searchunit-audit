@@ -1,5 +1,7 @@
 ---
 import Default from '@astrojs/starlight/components/Head.astro';
+import notoSansLatinUrl from '@fontsource-variable/noto-sans/files/noto-sans-latin-wght-normal.woff2?url';
+import nunitoLatinUrl from '@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2?url';
 
 function buildBreadcrumbs(
   pathname: string,
@@ -116,6 +118,8 @@ const jsonLd = {
 ---
 
 <Default />
+<link rel='preload' as='font' type='font/woff2' href={notoSansLatinUrl} crossorigin />
+<link rel='preload' as='font' type='font/woff2' href={nunitoLatinUrl} crossorigin />
 {isArchived && <meta name='robots' content='noindex, follow' />}
 {!isArchived && !is404 && <meta name='robots' content='index, follow, max-image-preview:large' />}
 <meta name='author' content='SearchUnit' />
